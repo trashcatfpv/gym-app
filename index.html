@@ -1,40 +1,56 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Joey Gym</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0e13"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png">
-<!-- Joey Gym PWA v2 — full parity with Workouts space -->
+<!-- Joey Gym PWA v3 — full parity with Workouts space -->
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0e13;color:#f2f5f9;font-family:-apple-system,system-ui,sans-serif;padding:16px 14px 96px;max-width:760px;margin-inline:auto}
-h1{font-size:28px;margin:4px 0}h2{margin:4px 0 10px}h3{margin:6px 0}
-button,input,select,textarea{font-size:16px;border-radius:12px;border:1px solid #2a3342;background:#161c26;color:#fff;padding:12px;font-family:inherit}
-button{background:#ff5a1f;border:0;font-weight:700;min-height:50px;cursor:pointer}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip;max-width:100%}
+body{margin:0;background:#0b0e13;color:#f2f5f9;font-family:-apple-system,system-ui,sans-serif;padding:14px 14px 96px;max-width:760px;margin-inline:auto;line-height:1.35}
+h1{font-size:28px;margin:4px 0 8px}h2{margin:4px 0 10px;overflow-wrap:break-word}h3{margin:10px 0 6px}
+p{margin:8px 0}img,svg,canvas{max-width:100%}
+button,input,select,textarea{font-size:16px;border-radius:12px;border:1px solid #2a3342;background:#161c26;color:#fff;padding:12px;font-family:inherit;max-width:100%;min-width:0}
+button{background:#ff5a1f;border:0;font-weight:700;min-height:50px;cursor:pointer;white-space:normal;overflow-wrap:break-word;line-height:1.2}
 button:active{transform:scale(.98)}.ghost{background:#161c26;border:1px solid #2a3342;font-weight:600}
-.small{min-height:40px;padding:8px 12px;font-size:14px}.danger{background:#3a1620;color:#ff8fa3;border:1px solid #6e2438}
-.card{background:#121822;border:1px solid #232c3b;border-radius:16px;padding:14px;margin:12px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.muted{color:#93a1b5}.tiny{font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0e131cf2;display:flex;border-top:1px solid #232c3b;padding-bottom:env(safe-area-inset-bottom);z-index:30}
-nav button{flex:1;background:none;border-radius:0;color:#93a1b5;font-size:13px;min-height:58px}nav button.on{color:#ff5a1f}
-.chip{display:inline-block;padding:5px 10px;border-radius:999px;background:#1b2433;border:1px solid #2a3342;font-size:13px;margin:2px}
+.small{min-height:42px;padding:8px 10px;font-size:14px}.danger{background:#3a1620;color:#ff8fa3;border:1px solid #6e2438}
+.card{background:#121822;border:1px solid #232c3b;border-radius:16px;padding:14px;margin:12px 0;min-width:0;overflow-wrap:break-word}
+.card .card{padding:12px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-width:0}.row>*{flex:1 1 0;min-width:0}
+.muted{color:#93a1b5}.tiny{font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;width:100%;background:#0e131cf2;display:flex;border-top:1px solid #232c3b;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+nav button{flex:1 1 0;min-width:0;background:none;border-radius:0;color:#93a1b5;font-size:13px;min-height:58px;padding:8px 2px;white-space:nowrap;overflow:hidden}
+nav button.on{color:#ff5a1f}
+.chip{display:inline-block;max-width:100%;padding:5px 10px;border-radius:999px;background:#1b2433;border:1px solid #2a3342;font-size:13px;margin:2px;overflow-wrap:break-word;vertical-align:top}
 .chip.primary{background:#173a2a;border-color:#1f6b45}.chip.pain{background:#4a1220;border-color:#a11;color:#ffb3c0}.chip.pain2{background:#33101c;color:#ff8fa3}
-.chip.target{background:#2a1e08;border-color:#8a5a00;color:#ffd28a}.chip.caution{background:#4a1220;border-color:#a11;color:#ffb3c0}
+.chip.target{background:#2a1e08;border-color:#8a5a00;color:#ffd28a;border-radius:14px}.chip.caution{background:#4a1220;border-color:#a11;color:#ffb3c0;border-radius:14px}
 .chip.on{background:#ff5a1f;color:#fff;border-color:#ff5a1f}
-.set{display:grid;grid-template-columns:34px 1fr 1fr 54px 40px;gap:7px;margin:8px 0;align-items:center}
-.set.tm{grid-template-columns:1fr 1fr 1fr 1fr 54px 40px}
-.set input{width:100%;text-align:center;padding:12px 4px}.set .num{color:#93a1b5;text-align:center;font-weight:700}
-input[type=checkbox]{width:52px;height:52px;accent-color:#ff5a1f;padding:0}
-.diff{display:flex;gap:6px;margin:10px 0}.diff button{flex:1;min-height:44px;background:#161c26;border:1px solid #2a3342;font-size:14px}
+.set{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 46px 40px;gap:6px;margin:8px 0 4px;align-items:center}
+.set.tm{grid-template-columns:repeat(4,minmax(0,1fr)) 42px 38px;gap:5px}
+.set input{width:100%;min-width:0;text-align:center;padding:11px 2px;min-height:48px}
+.set button{min-width:0;padding:8px 2px}.set .num{color:#93a1b5;text-align:center;font-weight:700}
+input[type=checkbox]{width:46px;height:46px;max-width:100%;accent-color:#ff5a1f;padding:0;margin:0;justify-self:center}
+.set.tm input[type=checkbox]{width:40px;height:44px}
+.diff{display:flex;gap:6px;margin:12px 0 10px}.diff button{flex:1 1 0;min-width:0;min-height:44px;background:#161c26;border:1px solid #2a3342;font-size:14px;padding:8px 2px}
 .diff button.on-push{background:#7a2b00;border-color:#ff5a1f}.diff button.on-steady{background:#173a2a;border-color:#2ea36b}
 .diff button.on-easy{background:#123a4a;border-color:#2b9fd8}.diff button.on-pain{background:#4a1220;border-color:#e33;color:#ffb3c0}
 .pain-text{color:#ff8fa3}.good{color:#4ade80}
-#restbar{position:sticky;bottom:66px;background:#1d1206;border:1px solid #8a5a00;border-radius:14px;padding:10px 12px;display:none;z-index:20;margin-top:10px}
-#restbar .big{font-size:26px;font-weight:800}
-#toast{position:fixed;left:14px;right:14px;bottom:130px;background:#173a2a;border:1px solid #2ea36b;border-radius:14px;padding:14px;display:none;z-index:50;font-weight:700}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal div{text-align:center;padding:9px 0;border-radius:10px;background:#161c26;font-size:14px;position:relative}
+#restbar{position:sticky;bottom:66px;background:#1d1206;border:1px solid #8a5a00;border-radius:14px;padding:10px 12px;display:none;z-index:20;margin-top:10px;max-width:100%}
+#restbar .big{font-size:26px;font-weight:800}#restbar .row>*{flex:1 1 52px}#restbar .row>div:first-child{flex:1 1 64px}
+#toast{position:fixed;left:14px;right:14px;bottom:130px;background:#173a2a;border:1px solid #2ea36b;border-radius:14px;padding:14px;display:none;z-index:50;font-weight:700;overflow-wrap:break-word}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal div{text-align:center;padding:8px 1px;border-radius:10px;background:#161c26;font-size:13px;position:relative;min-width:0;overflow:hidden;white-space:nowrap}
 .cal div.has{background:#2a1e08;border:1px solid #8a5a00}.cal div.sel{background:#ff5a1f;color:#fff}.cal div.dim{opacity:.3}
-.statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#161c26;border:1px solid #232c3b;border-radius:14px;padding:10px;text-align:center}
-.stat b{font-size:22px;display:block}.stat span{font-size:12px;color:#93a1b5}
-.exicon{width:54px;height:54px;border-radius:14px;background:#1b2433;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
-textarea{width:100%;min-height:64px}label.lbl{font-size:13px;color:#93a1b5;display:block;margin:8px 0 4px}
+.statgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:#161c26;border:1px solid #232c3b;border-radius:14px;padding:10px 4px;text-align:center;min-width:0;overflow-wrap:break-word}
+.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:#93a1b5;line-height:1.25;display:block}
+.exicon{width:50px;height:50px;border-radius:14px;background:#1b2433;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none!important}
+textarea{width:100%;min-height:64px;resize:vertical}label.lbl{font-size:13px;color:#93a1b5;display:block;margin:8px 0 4px}
 input.full,select.full{width:100%}img.photo{width:100%;border-radius:12px;margin-top:8px}
+.photogrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.photogrid>div{min-width:0}.photogrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block}
+.effortrow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.effortrow button{min-width:0;padding:8px 0!important}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-.splash{text-align:center;padding:26px 14px}.splash .big{font-size:44px}
+.splash{text-align:center;padding:24px 14px}.splash .big{font-size:44px}
+a{color:#8ab4ff;overflow-wrap:break-word}
+@media(max-width:430px){body{padding-inline:12px}.card{padding:13px}h1{font-size:26px}.stat b{font-size:18px}}
 </style></head><body>
 <h1>🏋️ Joey Gym</h1><div id="app">Loading…</div>
 <div id="restbar"></div><div id="toast"></div><canvas id="confetti"></canvas>
@@ -309,7 +325,7 @@ function splashHTML(w){return`<div class="card splash"><div class="big">🎉</di
  <p>How did it feel?</p><div class="row">
  <button class="${w.feeling=='positive'?'':'ghost'}" onclick="setFeedback(${w.id},'feeling','positive')">😀 Good</button>
  <button class="${w.feeling=='negative'?'':'ghost'}" onclick="setFeedback(${w.id},'feeling','negative')">😖 Rough</button></div>
- <p>Effort 1–10</p><div class="row">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="small ${w.effort==n?'':'ghost'}" style="padding:8px 0" onclick="setFeedback(${w.id},'effort',${n})">${n}</button>`).join('')}</div>
+ <p>Effort 1–10</p><div class="effortrow">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="small ${w.effort==n?'':'ghost'}" style="padding:8px 0" onclick="setFeedback(${w.id},'effort',${n})">${n}</button>`).join('')}</div>
  <button style="width:100%;margin-top:14px" onclick="saveAsTemplate(${w.id})">Save as template</button>
  <button class="ghost" style="width:100%;margin-top:8px" onclick="splash=null;view='history';render()">View in History</button>
  <button class="ghost" style="width:100%;margin-top:8px" onclick="splash=null;render()">Done</button></div>`}
@@ -349,7 +365,7 @@ function workoutCard(w){let open=expanded==w.id;
  h+=`<label class="lbl">Notes</label><textarea onchange="wNotes(${w.id},this.value)">${esc(w.notes||'')}</textarea>
  <p class="tiny">Feeling <button class="small ${w.feeling=='positive'?'':'ghost'}" onclick="setFeedback(${w.id},'feeling','positive')">😀</button>
  <button class="small ${w.feeling=='negative'?'':'ghost'}" onclick="setFeedback(${w.id},'feeling','negative')">😖</button>
- Effort ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="small ${w.effort==n?'':'ghost'}" style="padding:6px 8px;min-height:36px" onclick="setFeedback(${w.id},'effort',${n})">${n}</button>`).join('')}</p>
+ Effort <span class="effortrow" style="display:inline-grid;vertical-align:middle;width:min(100%,300px)">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="small ${w.effort==n?'':'ghost'}" style="padding:6px 8px;min-height:36px" onclick="setFeedback(${w.id},'effort',${n})">${n}</button>`).join('')}</span></p>
  <div class="card" style="background:#0e131c"><h3>⌚ Watch health (manual entry)</h3>
  <p class="muted tiny">The PWA can't read Apple Health directly — copy the totals from the Fitness app after your watch syncs. Per-exercise calories are estimated splits by time share.</p>
  ${w.watchStartedAt?`<p class="tiny">Watch started ${fmtD(w.watchStartedAt)} ${fmtT(w.watchStartedAt)}</p>`:''}
@@ -405,7 +421,7 @@ function exerciseDetail(ex){let pb=personalBest(ex),tg=target(ex),sess=sessionsF
  <div style="flex:3"><h2>${esc(ex.name)}</h2><div class="muted tiny">${esc(ex.category)} · ${esc(ex.equipment||'')} ${ex.source=='planet-fitness'?'· Planet Fitness catalog':''}</div></div></div>
  <p>${(ex.primaryMuscles||[]).map(m=>`<span class="chip primary">${esc(m)}</span>`).join('')}${(ex.secondaryMuscles||[]).map(m=>`<span class="chip">${esc(m)}</span>`).join('')}</p>
  ${ex.notes?`<p class="muted">${esc(ex.notes)}</p>`:''}
- <div class="statgrid" style="grid-template-columns:repeat(3,1fr)">
+ <div class="statgrid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
  <div class="stat"><b>${sess.length}</b><span>sessions</span></div>
  <div class="stat"><b>${pb?pb.weight+'×'+pb.reps:'—'}</b><span>personal best</span></div>
  <div class="stat"><b>${tg?tg.weight+'×'+tg.reps:'—'}</b><span>next target</span></div></div>
@@ -463,8 +479,8 @@ function bodyHTML(){let ms=[...DB.measurements].sort((a,b)=>a.date.localeCompare
  <label class="lbl">Photo</label><input class="full" type="file" accept="image/*" id="photoFile">
  <label class="lbl">Note</label><input class="full" id="photoNote" placeholder="Front / side / back…">
  <button style="width:100%;margin-top:10px" onclick="addPhoto()">Save photo</button>
- <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px">
- ${DB.photos.map((p,i)=>`<div><img src="${p.data}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px" onclick="viewPhoto(${i})">
+ <div class="photogrid">
+ ${DB.photos.map((p,i)=>`<div><img src="${p.data}" onclick="viewPhoto(${i})">
   <div class="muted tiny">${esc(p.date)} ${esc(p.note||'')}</div>
   <button class="danger small" style="width:100%" onclick="delPhoto(${i})">Delete</button></div>`).join('')}</div></div>`}
 function addMeas(){let m={date:$('#mDate').value,weight:Number($('#mWeight').value)||null,waist:Number($('#mWaist').value)||null,
@@ -504,7 +520,7 @@ function settingsHTML(){return`<div class="card"><h2>Rest timer</h2>
  <input id="ghtoken" class="full" type="password" placeholder="Fine-grained token" value="${esc(localStorage.ghtoken||'')}" style="margin:6px 0">
  <div class="row"><button onclick="saveGH()">Save</button><button class="ghost" onclick="ghBackup(true)">Backup now</button><button class="ghost" onclick="ghRestore()">Restore</button></div>
  <p id="ghmsg" class="muted"></p></div>
- <div class="card"><h2>About</h2><p class="muted tiny">Joey Gym PWA v2 — full parity with the Workouts space. Data lives on this phone (IndexedDB), works offline. Install: Safari Share → Add to Home Screen.</p>
+ <div class="card"><h2>About</h2><p class="muted tiny">Joey Gym PWA v3 — full parity with the Workouts space. Data lives on this phone (IndexedDB), works offline. Install: Safari Share → Add to Home Screen.</p>
  <button class="danger" style="width:100%" onclick="resetSeed()">Reset to seeded data</button></div>`}
 async function resetSeed(){if(!confirm('Wipe phone data and reload the seeded history? Export first if unsure.'))return;
  DB=await(await fetch('seed.json')).json();DB.version=2;normalize();await save();render()}
