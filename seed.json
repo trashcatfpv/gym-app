@@ -1,0 +1,2271 @@
+{
+ "exercises": [
+  {
+   "id": 52,
+   "name": "30-Minute Express Circuit",
+   "category": "Full Body",
+   "equipment": "30-Minute Express Circuit zone",
+   "kind": "weight",
+   "notes": "The numbered circuit zone: alternate the machines with the step platforms, one minute each, red light / green light.",
+   "primaryMuscles": [
+    "chest",
+    "back",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "biceps",
+    "triceps",
+    "hamstrings",
+    "glutes",
+    "core"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 22,
+   "name": "Ab Crunch",
+   "category": "Core",
+   "equipment": "Ab crunch machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 1,
+   "name": "Assisted Pullup",
+   "category": "Back",
+   "equipment": "",
+   "kind": "weight",
+   "notes": "",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": true
+  },
+  {
+   "id": 23,
+   "name": "Back Extension",
+   "category": "Back",
+   "equipment": "Back extension machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine for the lower back.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 20,
+   "name": "Bicep Curl",
+   "category": "Arms",
+   "equipment": "Bicep curl machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 30,
+   "name": "Cable Curl",
+   "category": "Arms",
+   "equipment": "Cable tower / functional trainer",
+   "kind": "weight",
+   "notes": "On the cable towers / functional trainer.",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 27,
+   "name": "Cable Fly",
+   "category": "Chest",
+   "equipment": "Cable tower / functional trainer",
+   "kind": "weight",
+   "notes": "On the cable towers / functional trainer.",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "biceps"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 54,
+   "name": "Cable Pull-Through",
+   "category": "Legs",
+   "equipment": "Cable tower / functional trainer",
+   "kind": "weight",
+   "notes": "Face away from a low cable, hinge at the hips, then drive hips forward to stand tall. Rope or handle attachment.",
+   "primaryMuscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "back",
+    "core"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 28,
+   "name": "Cable Row",
+   "category": "Back",
+   "equipment": "Cable tower / functional trainer",
+   "kind": "weight",
+   "notes": "Seated row on the cable towers / functional trainer.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 29,
+   "name": "Cable Tricep Pushdown",
+   "category": "Arms",
+   "equipment": "Cable tower / functional trainer",
+   "kind": "weight",
+   "notes": "On the cable towers / functional trainer.",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 26,
+   "name": "Calf Raise",
+   "category": "Legs",
+   "equipment": "Calf raise machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 12,
+   "name": "Chest Press",
+   "category": "Chest",
+   "equipment": "Chest press machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "triceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 55,
+   "name": "Dependent Curl",
+   "category": "Arms",
+   "equipment": "Dumbbells + incline bench",
+   "kind": "weight",
+   "notes": "Lie face-down on an incline bench, arms hanging straight down. Curl the dumbbells up without swinging; strict form, no momentum.",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 35,
+   "name": "Dumbbell Bench Press",
+   "category": "Chest",
+   "equipment": "Dumbbells + bench",
+   "kind": "weight",
+   "notes": "Dumbbells 5-75 lb on a flat bench.",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "triceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 38,
+   "name": "Dumbbell Curls",
+   "category": "Arms",
+   "equipment": "Dumbbells",
+   "kind": "weight",
+   "notes": "",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 44,
+   "name": "Dumbbell Flyes",
+   "category": "Chest",
+   "equipment": "Dumbbells + bench",
+   "kind": "weight",
+   "notes": "On a flat bench, wide arc with soft elbows.",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 42,
+   "name": "Dumbbell Lunges",
+   "category": "Legs",
+   "equipment": "Dumbbells",
+   "kind": "weight",
+   "notes": "A dumbbell in each hand.",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "calves"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 43,
+   "name": "Dumbbell Romanian Deadlift",
+   "category": "Legs",
+   "equipment": "Dumbbells",
+   "kind": "weight",
+   "notes": "Hip hinge, soft knees, flat back.",
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "back",
+    "core"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 37,
+   "name": "Dumbbell Row",
+   "category": "Back",
+   "equipment": "Dumbbells + bench",
+   "kind": "weight",
+   "notes": "One arm at a time, other knee on the bench.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 36,
+   "name": "Dumbbell Shoulder Press",
+   "category": "Shoulders",
+   "equipment": "Dumbbells",
+   "kind": "weight",
+   "notes": "Seated or standing.",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 46,
+   "name": "Dumbbell Shrugs",
+   "category": "Back",
+   "equipment": "Dumbbells",
+   "kind": "weight",
+   "notes": "Heavy dumbbells at your sides, shrug to your ears.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 48,
+   "name": "EZ Bar Curls",
+   "category": "Arms",
+   "equipment": "Fixed EZ curl bar (20-100 lb)",
+   "kind": "weight",
+   "notes": "Angled grip, easier on the wrists.",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 7,
+   "name": "Elliptical",
+   "category": "Cardio",
+   "equipment": "Elliptical",
+   "kind": "treadmill",
+   "notes": "Low-impact cardio. Log time blocks like treadmill intervals.",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "calves"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 47,
+   "name": "Fixed-Bar Curls",
+   "category": "Arms",
+   "equipment": "Fixed straight barbell (20-110 lb)",
+   "kind": "weight",
+   "notes": "Pre-loaded straight bars \u2014 no plates to load.",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 50,
+   "name": "Fixed-Bar Overhead Press",
+   "category": "Shoulders",
+   "equipment": "Fixed straight barbell (20-110 lb)",
+   "kind": "weight",
+   "notes": "Standing press with a pre-loaded straight bar.",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps",
+    "core"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 49,
+   "name": "Fixed-Bar Rows",
+   "category": "Back",
+   "equipment": "Fixed straight barbell (20-110 lb)",
+   "kind": "weight",
+   "notes": "Bent-over row with a pre-loaded straight bar.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders",
+    "hamstrings"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 51,
+   "name": "Fixed-Bar Shrugs",
+   "category": "Back",
+   "equipment": "Fixed straight barbell (20-110 lb)",
+   "kind": "weight",
+   "notes": "Shrug with a pre-loaded straight bar.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 41,
+   "name": "Goblet Squats",
+   "category": "Legs",
+   "equipment": "Dumbbell",
+   "kind": "weight",
+   "notes": "One dumbbell held at the chest.",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "core",
+    "hamstrings"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 39,
+   "name": "Hammer Curls",
+   "category": "Arms",
+   "equipment": "Dumbbells",
+   "kind": "weight",
+   "notes": "Neutral grip, thumbs up.",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 24,
+   "name": "Hip Abductor",
+   "category": "Legs",
+   "equipment": "Hip abductor machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine \u2014 pushes the knees apart, outer hip / glute med.",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "quads"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 25,
+   "name": "Hip Adductor",
+   "category": "Legs",
+   "equipment": "Hip adductor machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine \u2014 squeezes the knees together, inner thigh.",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "glutes"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 13,
+   "name": "Incline Chest Press",
+   "category": "Chest",
+   "equipment": "Incline chest press machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine, upper-chest angle.",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 18,
+   "name": "Lat Pulldown",
+   "category": "Back",
+   "equipment": "Lat pulldown machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) cable machine.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 4,
+   "name": "Lat Pulldown Single",
+   "category": "Back",
+   "equipment": "",
+   "kind": "weight",
+   "notes": "",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 40,
+   "name": "Lateral Raises",
+   "category": "Shoulders",
+   "equipment": "Dumbbells",
+   "kind": "weight",
+   "notes": "Light dumbbells, raise out to the sides.",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 15,
+   "name": "Leg Extension",
+   "category": "Legs",
+   "equipment": "Leg extension machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 14,
+   "name": "Leg Press",
+   "category": "Legs",
+   "equipment": "Leg press machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "calves"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 3,
+   "name": "Low row",
+   "category": "Back",
+   "equipment": "",
+   "kind": "weight",
+   "notes": "",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 17,
+   "name": "Lying Leg Curl",
+   "category": "Legs",
+   "equipment": "Lying leg curl machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine, face-down.",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "calves",
+    "glutes"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 45,
+   "name": "Overhead Tricep Extension",
+   "category": "Arms",
+   "equipment": "Dumbbell",
+   "kind": "weight",
+   "notes": "One dumbbell held overhead with both hands.",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 19,
+   "name": "Pec Deck / Chest Fly",
+   "category": "Chest",
+   "equipment": "Pec deck machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) fly machine.",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 9,
+   "name": "Recumbent Bike",
+   "category": "Cardio",
+   "equipment": "Recumbent bike",
+   "kind": "treadmill",
+   "notes": "Seated-back bike; easy on the knees and lower back.",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "glutes",
+    "calves"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 11,
+   "name": "Rowing Machine",
+   "category": "Cardio",
+   "equipment": "Rowing machine",
+   "kind": "treadmill",
+   "notes": "Full-body pull cardio. Log time blocks like treadmill intervals.",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders",
+    "quads",
+    "hamstrings",
+    "glutes",
+    "core"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 16,
+   "name": "Seated Leg Curl",
+   "category": "Legs",
+   "equipment": "Seated leg curl machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [
+    "calves"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 5,
+   "name": "Seated row",
+   "category": "Back",
+   "equipment": "Seated row machine",
+   "kind": "weight",
+   "notes": "",
+   "primaryMuscles": [
+    "back"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 2,
+   "name": "Shoulder press",
+   "category": "Shoulders",
+   "equipment": "Shoulder press machine",
+   "kind": "weight",
+   "notes": "",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 32,
+   "name": "Smith Machine Bench Press",
+   "category": "Chest",
+   "equipment": "Smith machine",
+   "kind": "weight",
+   "notes": "Fixed-track bar on a flat bench.",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "triceps",
+    "shoulders"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 34,
+   "name": "Smith Machine Calf Raise",
+   "category": "Legs",
+   "equipment": "Smith machine",
+   "kind": "weight",
+   "notes": "Fixed-track bar across the shoulders or held at the hips.",
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 33,
+   "name": "Smith Machine Shoulder Press",
+   "category": "Shoulders",
+   "equipment": "Smith machine",
+   "kind": "weight",
+   "notes": "Fixed-track bar, seated.",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 31,
+   "name": "Smith Machine Squat",
+   "category": "Legs",
+   "equipment": "Smith machine",
+   "kind": "weight",
+   "notes": "Fixed-track bar \u2014 Planet Fitness has no squat or power racks.",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "core"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 8,
+   "name": "Stair Climber",
+   "category": "Cardio",
+   "equipment": "Stair climber",
+   "kind": "treadmill",
+   "notes": "Stepping cardio \u2014 the glute and leg burner of the cardio deck.",
+   "primaryMuscles": [
+    "glutes",
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "calves"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 6,
+   "name": "Treadmill",
+   "category": "Cardio",
+   "equipment": "Treadmill",
+   "kind": "treadmill",
+   "notes": "Intervals: minutes, speed (mph), and incline (%) per block.",
+   "primaryMuscles": [
+    "quads",
+    "hamstrings",
+    "glutes",
+    "calves"
+   ],
+   "secondaryMuscles": [
+    "core"
+   ],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 21,
+   "name": "Tricep Extension",
+   "category": "Arms",
+   "equipment": "Tricep extension machine",
+   "kind": "weight",
+   "notes": "Selectorized (pin-loaded) machine.",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 53,
+   "name": "Triceps press",
+   "category": "Arms",
+   "equipment": "",
+   "kind": "weight",
+   "notes": "",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "lowerIsBetter": false
+  },
+  {
+   "id": 10,
+   "name": "Upright Bike",
+   "category": "Cardio",
+   "equipment": "Upright bike",
+   "kind": "treadmill",
+   "notes": "Standard stationary bike on the cardio deck.",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "glutes",
+    "calves"
+   ],
+   "lowerIsBetter": false
+  }
+ ],
+ "workouts": [
+  {
+   "id": 16,
+   "name": "Back",
+   "startedAt": "2026-12-23T14:27:55.828Z",
+   "finishedAt": null,
+   "notes": "",
+   "feeling": null,
+   "effort": null,
+   "exercises": [
+    {
+     "exerciseId": 1,
+     "name": "Assisted Pullup",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 35,
+       "reps": 8,
+       "done": true
+      },
+      {
+       "weight": 45,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 45,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 2,
+     "name": "Shoulder press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 4,
+     "name": "Lat Pulldown Single",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 105,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 105,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 105,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 5,
+     "name": "Seated row",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 75,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 75,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 75,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Chest",
+   "startedAt": "2026-12-22T20:16:13.498Z",
+   "finishedAt": "2026-12-22T21:16:13.498Z",
+   "notes": "",
+   "feeling": null,
+   "effort": null,
+   "exercises": [
+    {
+     "exerciseId": 32,
+     "name": "Smith Machine Bench Press",
+     "difficulty": "push",
+     "sets": [
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 54,
+     "name": "Cable Pull-Through",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 20,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 20,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 20,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 12,
+     "name": "Chest Press",
+     "difficulty": "push",
+     "sets": [
+      {
+       "weight": 75,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 75,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 75,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 21,
+     "name": "Tricep Extension",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 2,
+     "name": "Shoulder press",
+     "difficulty": "pain",
+     "sets": [
+      {
+       "weight": 75,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 5,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 22,
+     "name": "Ab Crunch",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 90,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 90,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 90,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 6,
+     "name": "Treadmill",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Workout",
+   "startedAt": "2026-12-17T18:36:56.708Z",
+   "finishedAt": "2026-12-17T19:36:56.708Z",
+   "notes": "",
+   "feeling": null,
+   "effort": null,
+   "exercises": [
+    {
+     "exerciseId": 55,
+     "name": "Dependent Curl",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 30,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 30,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 30,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 53,
+     "name": "Triceps press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 120,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 21,
+     "name": "Tricep Extension",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 65,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 65,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 65,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 22,
+     "name": "Ab Crunch",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 15,
+       "done": true
+      },
+      {
+       "weight": 80,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 80,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 6,
+     "name": "Treadmill",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Workout",
+   "startedAt": "2026-12-16T22:07:04.186Z",
+   "finishedAt": "2026-12-16T23:17:43.789Z",
+   "notes": "",
+   "feeling": "negative",
+   "effort": 9,
+   "exercises": [
+    {
+     "exerciseId": 31,
+     "name": "Smith Machine Squat",
+     "difficulty": "push",
+     "sets": [
+      {
+       "weight": 40,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 14,
+     "name": "Leg Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 16,
+     "name": "Seated Leg Curl",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 15,
+     "name": "Leg Extension",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 30,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 30,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 32.5,
+       "reps": null,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 26,
+     "name": "Calf Raise",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 17,
+     "name": "Lying Leg Curl",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 40,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 40,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 40,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 6,
+     "name": "Treadmill",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Workout",
+   "startedAt": "2026-12-15T19:03:22.948Z",
+   "finishedAt": "2026-12-15T20:16:39.434Z",
+   "notes": "",
+   "feeling": "positive",
+   "effort": 7,
+   "exercises": [
+    {
+     "exerciseId": 32,
+     "name": "Smith Machine Bench Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 54,
+     "name": "Cable Pull-Through",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 10,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 10,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 10,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 12,
+     "name": "Chest Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 21,
+     "name": "Tricep Extension",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 62.5,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 55,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 2,
+     "name": "Shoulder press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 22,
+     "name": "Ab Crunch",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Back",
+   "startedAt": "2026-12-14T18:59:25.700Z",
+   "finishedAt": "2026-12-14T20:01:37.355Z",
+   "notes": "",
+   "feeling": null,
+   "effort": null,
+   "exercises": [
+    {
+     "exerciseId": 1,
+     "name": "Assisted Pullup",
+     "difficulty": "steady",
+     "sets": [
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 2,
+     "name": "Shoulder press",
+     "difficulty": "push",
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 4,
+     "name": "Lat Pulldown Single",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 100,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 100,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 100,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 5,
+     "name": "Seated row",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 19,
+     "name": "Pec Deck / Chest Fly",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Workout",
+   "startedAt": "2026-12-01T16:06:45.627Z",
+   "finishedAt": "2026-12-01T17:19:41.427Z",
+   "notes": "",
+   "feeling": "positive",
+   "effort": 7,
+   "exercises": [
+    {
+     "exerciseId": 32,
+     "name": "Smith Machine Bench Press",
+     "difficulty": "steady",
+     "sets": [
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 55,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 55,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 55,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 12,
+     "name": "Chest Press",
+     "difficulty": "steady",
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 53,
+     "name": "Triceps press",
+     "difficulty": "steady",
+     "sets": [
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 19,
+     "name": "Pec Deck / Chest Fly",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 22,
+     "name": "Ab Crunch",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 80,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 80,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Workout",
+   "startedAt": "2026-11-18T17:06:20.321Z",
+   "finishedAt": "2026-11-18T18:12:56.410Z",
+   "notes": "",
+   "feeling": "positive",
+   "effort": 6,
+   "exercises": [
+    {
+     "exerciseId": 32,
+     "name": "Smith Machine Bench Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 12,
+     "name": "Chest Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 95,
+       "reps": 1,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 19,
+     "name": "Pec Deck / Chest Fly",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 21,
+     "name": "Tricep Extension",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 60,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 53,
+     "name": "Triceps press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 6,
+     "name": "Treadmill",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Back",
+   "startedAt": "2026-11-16T16:33:29.015Z",
+   "finishedAt": "2026-11-17T02:42:36.360Z",
+   "notes": "",
+   "feeling": "negative",
+   "effort": 6,
+   "exercises": [
+    {
+     "exerciseId": 1,
+     "name": "Assisted Pullup",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 45,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 45,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 45,
+       "reps": 7,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 2,
+     "name": "Shoulder press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 42,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 42,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 42,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 4,
+     "name": "Lat Pulldown Single",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 100,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 100,
+       "reps": 10,
+       "done": false
+      },
+      {
+       "weight": 100,
+       "reps": 10,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 5,
+     "name": "Seated row",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      },
+      {
+       "weight": null,
+       "reps": null,
+       "done": false
+      }
+     ]
+    },
+    {
+     "exerciseId": 6,
+     "name": "Treadmill",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Workout",
+   "startedAt": "2026-11-14T17:29:39.066Z",
+   "finishedAt": "2026-11-14T17:55:59.224Z",
+   "notes": "",
+   "feeling": null,
+   "effort": null,
+   "exercises": [
+    {
+     "exerciseId": 32,
+     "name": "Smith Machine Bench Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 50,
+       "reps": 8,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": 8,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": 8,
+       "done": true
+      },
+      {
+       "weight": 55,
+       "reps": 8,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 13,
+     "name": "Incline Chest Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 65,
+       "reps": 8,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": 7,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": 6,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 12,
+     "name": "Chest Press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 8,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": 8,
+       "done": true
+      },
+      {
+       "weight": null,
+       "reps": 8,
+       "done": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "name": "Back",
+   "startedAt": "2026-11-10T20:38:47.291Z",
+   "finishedAt": "2026-11-10T21:08:26.640Z",
+   "notes": "",
+   "feeling": null,
+   "effort": null,
+   "exercises": [
+    {
+     "exerciseId": 1,
+     "name": "Assisted Pullup",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 35,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 35,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 35,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 2,
+     "name": "Shoulder press",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 50,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 4,
+     "name": "Lat Pulldown Single",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 110,
+       "reps": 10,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 5,
+     "name": "Seated row",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": 70,
+       "reps": 10,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": null,
+       "done": true
+      },
+      {
+       "weight": 70,
+       "reps": null,
+       "done": true
+      }
+     ]
+    },
+    {
+     "exerciseId": 6,
+     "name": "Treadmill",
+     "difficulty": null,
+     "sets": [
+      {
+       "weight": null,
+       "reps": null,
+       "done": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "exerciseNames": [
+    "Smith Machine Bench Press",
+    "Cable Pull-Through",
+    "Chest Press",
+    "Tricep Extension",
+    "Shoulder press",
+    "Ab Crunch"
+   ],
+   "id": 3,
+   "name": "Chest"
+  },
+  {
+   "exerciseNames": [
+    "Assisted Pullup",
+    "Shoulder press",
+    "Lat Pulldown Single",
+    "Seated row"
+   ],
+   "id": 2,
+   "name": "Back"
+  }
+ ],
+ "measurements": [],
+ "seededAt": "2026-12-23"
+}
