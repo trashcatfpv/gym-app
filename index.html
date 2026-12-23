@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Joey Gym</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0e13"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png">
-<!-- Joey Gym PWA v3 — full parity with Workouts space -->
+<!-- Joey Gym PWA v4 — rotation suggestion, no fixed weekday split -->
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{overflow-x:clip;max-width:100%}
@@ -50,7 +50,8 @@ input.full,select.full{width:100%}img.photo{width:100%;border-radius:12px;margin
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 .splash{text-align:center;padding:24px 14px}.splash .big{font-size:44px}
 a{color:#8ab4ff;overflow-wrap:break-word}
-@media(max-width:430px){body{padding-inline:12px}.card{padding:13px}h1{font-size:26px}.stat b{font-size:18px}}
+.suggest{border-color:#8a5a00;background:linear-gradient(145deg,#1b160d,#121822)}.suggest h2{font-size:25px}.rotationstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.rotationstat{background:#0e131c;border:1px solid #232c3b;border-radius:12px;padding:9px 7px;min-width:0;overflow-wrap:break-word}.rotationstat.pick{border-color:#ff5a1f}.rotationstat b{display:block}.rotationstat span{color:#93a1b5;font-size:12px;line-height:1.3;display:block}.overridegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.overridegrid button{padding:10px 3px;min-height:48px}.overridegrid button.pick{outline:2px solid #ffd28a;outline-offset:1px}
+@media(max-width:430px){body{padding-inline:12px}.card{padding:13px}h1{font-size:26px}.stat b{font-size:18px}.rotationstat{padding:8px 6px}.rotationstat span{font-size:11px}.overridegrid button{font-size:14px}}
 </style></head><body>
 <h1>🏋️ Joey Gym</h1><div id="app">Loading…</div>
 <div id="restbar"></div><div id="toast"></div><canvas id="confetti"></canvas>
@@ -65,7 +66,7 @@ const fmtT=iso=>new Date(iso).toLocaleTimeString([],{hour:'numeric',minute:'2-di
 function idb(){return new Promise((res,rej)=>{let r=indexedDB.open('joey-gym',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function kv(k,v){let db=await idb();return new Promise((res,rej)=>{let t=db.transaction('kv',v===undefined?'readonly':'readwrite'),s=t.objectStore('kv'),q=v===undefined?s.get(k):s.put(v,k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 async function save(){await kv('db',DB)}
-function normalize(){DB.exercises=DB.exercises||[];DB.workouts=DB.workouts||[];DB.templates=DB.templates||[];DB.measurements=DB.measurements||[];DB.photos=DB.photos||[];DB.settings=DB.settings||{restSeconds:75};
+function normalize(){DB.exercises=DB.exercises||[];DB.workouts=DB.workouts||[];DB.templates=DB.templates||[];DB.measurements=DB.measurements||[];DB.photos=DB.photos||[];DB.settings=DB.settings||{restSeconds:75};DB.settings.restDays=DB.settings.restDays||[];
  DB.templates.forEach(t=>{if(!t.exercises)t.exercises=(t.exerciseNames||[]).map(n=>({name:n,defaultSets:3}));t.exerciseNames=t.exercises.map(e=>e.name)});
  DB.workouts.forEach(w=>{w.notes=w.notes||'';w.exercises.forEach(e=>{e.sets.forEach(s=>{s.note=s.note||''})})});
  active=DB.workouts.find(w=>!w.finishedAt)||null}
@@ -169,8 +170,8 @@ function prefillSets(ex,count){let tg=target(ex),ls=lastSession(ex.id);
  let w=tg?tg.weight:(ls&&ls.e.sets.find(s=>s.weight!=null)?ls.e.sets.find(s=>s.weight!=null).weight:'');
  let r=tg?tg.reps:10;
  return Array.from({length:count||3},()=>({weight:w,reps:r,done:false,doneAt:null,note:''}))}
-function startWorkout(tpl){if(active){view='home';return render()}
- active={id:uid(),name:tpl?tpl.name:'Workout',startedAt:new Date().toISOString(),finishedAt:null,notes:'',feeling:null,effort:null,watchStartedAt:null,health:null,
+function startWorkout(tpl,name){if(active){view='home';return render()}
+ active={id:uid(),name:name||(tpl?tpl.name:'Workout'),startedAt:new Date().toISOString(),finishedAt:null,notes:'',feeling:null,effort:null,watchStartedAt:null,health:null,
   exercises:(tpl?tpl.exercises:[]).map(te=>{let ex=DB.exercises.find(e=>e.name==te.name);return ex?{exerciseId:ex.id,name:ex.name,difficulty:null,sets:prefillSets(ex,te.defaultSets)}:null}).filter(Boolean)};
  DB.workouts.unshift(active);save();render()}
 function repeatWorkout(id){if(active)return toast('Finish the current workout first');
@@ -302,17 +303,96 @@ function tplAdd(id){let t=DB.templates.find(x=>x.id==id);t.exercises.push({name:
 function tplDelete(id){if(!confirm('Delete this template?'))return;DB.templates=DB.templates.filter(t=>t.id!=id);tplEdit=null;save();render()}
 function newTemplate(){let name=prompt('Template name');if(!name)return;
  let t={id:uid(),name,exercises:[],exerciseNames:[]};DB.templates.push(t);tplEdit=t.id;save();render()}
+// ---------- rotation suggestion: Chest / Back / Arms / Rest ----------
+const ROTATION=['Chest','Back','Arms'];
+const localDay=d=>{let x=new Date(d);x.setHours(0,0,0,0);return x};
+const dayKey=d=>{let x=localDay(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+function rotationStats(now=new Date()){
+ let today=localDay(now),cutoff=new Date(today-29*864e5),stats={};
+ ROTATION.forEach(c=>stats[c]={category:c,last:null,daysSince:null,volume30:0,sets30:0,sessions30:new Set()});
+ DB.workouts.filter(w=>w.finishedAt).forEach(w=>{
+  let when=new Date(w.startedAt),day=localDay(when);
+  w.exercises.forEach(e=>{
+   let ex=exById(e.exerciseId),cat=ex&&ROTATION.includes(ex.category)?ex.category:null;
+   if(!cat)return;
+   let done=e.sets.filter(s=>s.done);if(!done.length)return;
+   let st=stats[cat];
+   if(!st.last||when>st.last)st.last=when;
+   if(day>=cutoff&&day<=today){st.sessions30.add(w.id);st.sets30+=done.length;
+    st.volume30+=done.reduce((a,s)=>a+(s.weight&&s.reps?s.weight*s.reps:0),0)}
+  })});
+ let maxVol=Math.max(...ROTATION.map(c=>stats[c].volume30),1);
+ ROTATION.forEach(c=>{let st=stats[c];
+  st.daysSince=st.last?Math.max(0,Math.round((today-localDay(st.last))/864e5)):null;
+  // Recency dominates; lower 30-day volume breaks toward the neglected side.
+  st.score=(st.daysSince==null?999:Math.min(st.daysSince,21)*10)+(1-st.volume30/maxVol)*30;
+  st.sessions30=st.sessions30.size});
+ return stats}
+function trainingDayStreak(now=new Date()){
+ let today=localDay(now),days=new Set(DB.workouts.filter(w=>w.finishedAt).map(w=>dayKey(w.startedAt)));
+ let cursor=days.has(dayKey(today))?today:new Date(today-864e5),count=0;
+ while(days.has(dayKey(cursor))){count++;cursor=new Date(cursor-864e5)}
+ return count}
+function rotationSuggestion(now=new Date()){
+ let stats=rotationStats(now),today=localDay(now),yesterday=new Date(today-864e5);
+ let ranked=[...ROTATION].sort((a,b)=>stats[b].score-stats[a].score||stats[a].volume30-stats[b].volume30);
+ let pick=ranked[0],st=stats[pick],lowestVol=Math.min(...ROTATION.map(c=>stats[c].volume30));
+ let trainedToday=DB.workouts.some(w=>w.finishedAt&&dayKey(w.startedAt)==dayKey(today));
+ let restLogged=(DB.settings.restDays||[]).includes(dayKey(today));
+ let streak=trainingDayStreak(now);
+ let yWorkouts=DB.workouts.filter(w=>w.finishedAt&&dayKey(w.startedAt)==dayKey(yesterday));
+ let yVolume=yWorkouts.reduce((a,w)=>a+volume(w),0),yEffort=Math.max(0,...yWorkouts.map(w=>w.effort||0));
+ let recentVolumes=DB.workouts.filter(w=>w.finishedAt&&localDay(w.startedAt)>=new Date(today-29*864e5)&&localDay(w.startedAt)<today)
+  .map(volume).filter(v=>v>0).sort((a,b)=>a-b);
+ let medianVol=recentVolumes.length?recentVolumes[Math.floor(recentVolumes.length/2)]:0;
+ let heavyYesterday=yWorkouts.length&&(yEffort>=9||(medianVol&&yVolume>=medianVol*1.35&&yVolume>=6000));
+ if(restLogged&&!trainedToday)return{category:'Rest',stats,ranked,restLogged:true,
+  reason:'Rest day logged today. Train anyway below if plans changed.'};
+ if(!trainedToday&&streak>=3)return{category:'Rest',stats,ranked,
+  reason:'You trained '+streak+' straight days. Recover today; '+pick+' is next in the rotation.'};
+ if(!trainedToday&&heavyYesterday)return{category:'Rest',stats,ranked,
+  reason:'Yesterday was heavy ('+(yEffort>=9?'effort '+yEffort+'/10':yVolume.toLocaleString()+' lb volume')+'). Recover today; '+pick+' is next.'};
+ let recency=st.daysSince==null?'no finished '+pick+' work in your history':
+  st.daysSince==0?'trained today':st.daysSince==1?'not trained since yesterday':'not trained in '+st.daysSince+' days';
+ let volNote=st.volume30==lowestVol?'lowest 30-day volume ('+Math.round(st.volume30).toLocaleString()+' lb)':
+  Math.round(st.volume30).toLocaleString()+' lb in the last 30 days';
+ return{category:pick,stats,ranked,reason:recency[0].toUpperCase()+recency.slice(1)+' · '+volNote+'.'}}
+function templateForCategory(cat){
+ let exact=DB.templates.find(t=>t.name.trim().toLowerCase()==cat.toLowerCase());if(exact)return exact;
+ return DB.templates.find(t=>{let cats=t.exercises.map(te=>{let ex=DB.exercises.find(e=>e.name==te.name);return ex?ex.category:null});
+  return cats.filter(c=>c==cat).length>=2&&cats.filter(c=>c==cat).length>=cats.length/2})||null}
+function startCategory(cat){
+ if(cat=='Rest'){let key=dayKey(new Date());DB.settings.restDays=DB.settings.restDays||[];
+  if(!DB.settings.restDays.includes(key))DB.settings.restDays.push(key);
+  save();render();toast('Rest day logged — recovery counts 😴');return}
+ let tpl=templateForCategory(cat);
+ startWorkout(tpl,cat);
+ if(!tpl){pickMode={type:'add'};libQ='';libCat=cat;render();scrollTo(0,0)}}
+function suggestionHTML(){
+ let s=rotationSuggestion(),cat=s.category,tpl=cat=='Rest'?null:templateForCategory(cat);
+ let startLabel=cat=='Rest'?(s.restLogged?'Rest logged ✓':'Log rest day'):
+  tpl?'Start '+cat+' template':'Start '+cat+' — pick exercises';
+ let statCards=ROTATION.map(c=>{let st=s.stats[c];
+  return`<div class="rotationstat ${cat==c?'pick':''}"><b>${c}${cat==c?' ★':''}</b>
+   <span>${st.daysSince==null?'never logged':st.daysSince==0?'today':st.daysSince==1?'1 day ago':st.daysSince+' days ago'}</span>
+   <span>${Math.round(st.volume30).toLocaleString()} lb / 30d</span></div>`}).join('');
+ return`<div class="card suggest"><div class="muted tiny">ROTATION SUGGESTION</div>
+  <h2>Suggested: ${cat}</h2><p>${esc(s.reason)}</p>
+  <div class="rotationstats">${statCards}</div>
+  <button style="width:100%" onclick="startCategory('${cat}')">${startLabel}</button>
+  <div class="muted tiny" style="margin-top:12px">Override:</div>
+  <div class="overridegrid">${[...ROTATION,'Rest'].map(c=>`<button class="${c==cat?'pick':''}" onclick="startCategory('${c}')">${c}</button>`).join('')}</div>
+  <p class="muted tiny">Based on days since each area was last trained and direct-set volume over the last 30 days. Rest wins after 3 straight training days or a heavy yesterday.</p></div>`}
 function homeHTML(){if(splash){let w=DB.workouts.find(x=>x.id==splash.id);if(w)return splashHTML(w)}
  if(pickMode)return pickerHTML();
- let day=['Rest','Chest','Back','Arms','Rest','Rest','Rest'][new Date().getDay()],st=streaks();
- let h=`<p class="muted">Split: Mon Chest · Tue Back · Wed Arms · Thu Rest</p>
- <div class="statgrid"><div class="stat"><b>${st.curStreak}</b><span>week streak</span></div>
+ let st=streaks();
+ let h=`<div class="statgrid"><div class="stat"><b>${st.curStreak}</b><span>week streak</span></div>
  <div class="stat"><b>${st.longest}</b><span>longest streak</span></div>
  <div class="stat"><b>${st.thisWeek}</b><span>this week</span></div>
  <div class="stat"><b>${st.total}</b><span>total workouts</span></div></div>
  <div class="card"><h2>This week's muscles</h2>${bodyMap()}${muscleChips()}</div>`;
- if(active)return h+`<div class="card"><h2>Today: ${day} — in progress</h2></div>`+activeHTML();
- h+=`<div class="card"><h2>Today: ${day}</h2>
+ if(active)return h+`<div class="card"><h2>${esc(active.name)} — in progress</h2></div>`+activeHTML();
+ h+=suggestionHTML()+`<div class="card"><h2>Templates</h2>
  ${DB.templates.map(t=>`<div class="row" style="margin:6px 0"><button style="flex:3" onclick="startWorkout(DB.templates.find(x=>x.id==${t.id}))">Start ${esc(t.name)}</button>
   <button class="ghost small" onclick="tplEdit=${t.id};render()">Edit</button></div>
   <div class="muted tiny">${t.exercises.map(e=>esc(e.name)+' ×'+e.defaultSets).join(' · ')}</div>`).join('')}
@@ -552,7 +632,7 @@ function homeExtras(){let now=new Date();now.setHours(0,0,0,0);
  let weights=[...DB.measurements].filter(m=>m.weight).sort((a,b)=>a.date.localeCompare(b.date));
  return`<div class="card"><h2>This week</h2><p><b style="font-size:24px">${thisV.toLocaleString()} lb</b>
   <span class="muted">volume · last week ${lastV.toLocaleString()} lb ${lastV?(thisV>=lastV?'▲':'▼'):''}</span></p>
-  <p class="muted tiny">Mon Chest · Tue Back · Wed Arms · Thu Rest · Fri–Sun Work</p></div>
+  <p class="muted tiny">Rotation follows your history — Chest, Back, Arms, Rest — not the weekday.</p></div>
  <div class="card"><h2>🏆 Top personal bests</h2>
  ${prs.map(({e,pb})=>`<div class="row" style="margin:6px 0"><div style="flex:3">${esc(e.name)}</div><b>${pb.weight}×${pb.reps}</b></div>`).join('')||'<p class="muted">No PRs yet.</p>'}</div>
  ${weights.length?`<div class="card"><h2>Body weight</h2>${lineChart(weights.map(m=>({v:m.weight,l:m.date.slice(5)})),'lb')}</div>`:''}
