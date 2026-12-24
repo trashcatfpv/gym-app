@@ -1,0 +1,72 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-apk.yml'
+      - 'index.html'
+      - 'seed.json'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Scaffold Capacitor app from PWA files
+        run: |
+          mkdir -p app/www
+          cp index.html seed.json manifest.json sw.js icon-192.png icon-512.png apple-touch-icon.png app/www/
+          sed -i 's/Joey Gym/PF gym workout tracker/g' app/www/index.html
+          python3 - <<'PY'
+          import json
+          m=json.load(open('app/www/manifest.json')); m['name']='PF gym workout tracker'; m['short_name']='PF Gym'
+          json.dump(m,open('app/www/manifest.json','w'))
+          json.dump({"name":"pf-gym-workout-tracker","version":"1.0.0","private":True},open('app/package.json','w'))
+          json.dump({"appId":"io.github.trashcatfpv.gym","appName":"PF gym workout tracker","webDir":"www"},open('app/capacitor.config.json','w'))
+          PY
+          cd app
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+      - name: Launcher icons from calico icon
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          src=Image.open('app/www/icon-512.png').convert('RGBA')
+          for d,s in {'mdpi':48,'hdpi':72,'xhdpi':96,'xxhdpi':144,'xxxhdpi':192}.items():
+              for name in ['ic_launcher.png','ic_launcher_round.png','ic_launcher_foreground.png']:
+                  p=f'app/android/app/src/main/res/mipmap-{d}/{name}'
+                  if 'foreground' in name:
+                      canvas=Image.new('RGBA',(s*2,s*2),(11,14,19,255))
+                      inner=src.resize((int(s*1.4),int(s*1.4)))
+                      canvas.paste(inner,((s*2-inner.width)//2,(s*2-inner.height)//2),inner)
+                      canvas.save(p)
+                  else:
+                      src.resize((s,s)).save(p)
+          PY
+      - name: Build debug APK
+        working-directory: app/android
+        run: ./gradlew assembleDebug
+      - name: Rename APK
+        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk PF-gym-workout-tracker.apk && ls -lh PF-gym-workout-tracker.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PF-gym-workout-tracker
+          path: PF-gym-workout-tracker.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest PF-gym-workout-tracker.apk \
+            --title "PF gym workout tracker (Android APK)" \
+            --notes "Sideload APK wrapping the gym PWA (Capacitor, works offline). Download PF-gym-workout-tracker.apk, open it, allow install from your browser/files app. Debug-signed: uninstall the old version before installing a newer build."
