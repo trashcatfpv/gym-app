@@ -65,13 +65,13 @@ const fmtD=iso=>new Date(iso).toLocaleDateString([],{weekday:'short',month:'shor
 const fmtT=iso=>new Date(iso).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function idb(){return new Promise((res,rej)=>{let r=indexedDB.open('joey-gym',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function kv(k,v){let db=await idb();return new Promise((res,rej)=>{let t=db.transaction('kv',v===undefined?'readonly':'readwrite'),s=t.objectStore('kv'),q=v===undefined?s.get(k):s.put(v,k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-async function save(){await kv('db',DB)}
+async function save(){await kv('db',DB);scheduleFileSave()}
 function normalize(){DB.exercises=DB.exercises||[];DB.workouts=DB.workouts||[];DB.templates=DB.templates||[];DB.measurements=DB.measurements||[];DB.photos=DB.photos||[];DB.settings=DB.settings||{restSeconds:75};DB.settings.restDays=DB.settings.restDays||[];
  DB.templates.forEach(t=>{if(!t.exercises)t.exercises=(t.exerciseNames||[]).map(n=>({name:n,defaultSets:3}));t.exerciseNames=t.exercises.map(e=>e.name)});
  DB.workouts.forEach(w=>{w.notes=w.notes||'';w.exercises.forEach(e=>{e.sets.forEach(s=>{s.note=s.note||''})})});
  active=DB.workouts.find(w=>!w.finishedAt)||null}
 async function init(){DB=await kv('db');
- if(!DB){DB=await(await fetch('seed.json')).json();normalize();DB.version=2;await save()}
+ if(!DB){freshSeed=true;DB=await(await fetch('seed.json')).json();normalize();DB.version=2;await save()}
  else if((DB.version||1)<2){ // migrate: merge seed fields missing on device, never overwrite user data
    try{let seed=await(await fetch('seed.json')).json();
     seed.workouts.forEach(sw=>{let w=DB.workouts.find(x=>x.id==sw.id);if(!w)return;
@@ -594,6 +594,7 @@ function settingsHTML(){return`<div class="card"><h2>Rest timer</h2>
  <p class="muted tiny">Starts automatically when you check a set Done. Beeps + vibrates at zero.</p></div>
  <div class="card"><h2>Backup</h2><div class="row"><button onclick="exportJSON()">Export JSON</button>
  <label class="ghost" style="text-align:center;padding:14px;border-radius:12px">Import<input type="file" hidden accept=".json" onchange="importJSON(this)"></label></div></div>
+ ${fileSaveHTML()}
  <div class="card"><h2>GitHub auto-backup</h2>
  <p class="muted">1. Create a <b>private</b> repo (e.g. gym-backup).<br>2. GitHub → Settings → Developer settings → Fine-grained tokens → Generate: repository access = only that repo, Contents = Read and write.<br>3. Paste token + repo below. Token stays on this device only, never in the app code. Backup pushes automatically when you finish a workout.</p>
  <input id="ghrepo" class="full" placeholder="trashcatfpv/gym-backup" value="${esc(localStorage.ghrepo||'')}" style="margin:6px 0">
@@ -604,6 +605,42 @@ function settingsHTML(){return`<div class="card"><h2>Rest timer</h2>
  <button class="danger" style="width:100%" onclick="resetSeed()">Reset to seeded data</button></div>`}
 async function resetSeed(){if(!confirm('Wipe phone data and reload the seeded history? Export first if unsure.'))return;
  DB=await(await fetch('seed.json')).json();DB.version=2;normalize();await save();render()}
+// ---------- Android file auto-save (Capacitor only; no-op in PWA/browser) ----------
+const FILE_BACKUP='PF-gym-backup.json';
+let fileSaveTimer=null,fileSaveBusy=false,fileSaveBlocked=false,fileChecked=false,freshSeed=false;
+function capFS(){try{let c=window.Capacitor;if(c&&c.isNativePlatform&&c.isNativePlatform()&&c.Plugins&&c.Plugins.Filesystem)return c.Plugins.Filesystem}catch(e){}return null}
+function fileStatusText(){if(!capFS())return'Android app only — in the APK, every change auto-saves to Documents/'+FILE_BACKUP+', which survives uninstall.';
+ if(fileSaveBlocked)return'⚠️ Documents/'+FILE_BACKUP+' may hold your real history (this install looks freshly seeded or smaller), so auto-save is paused to protect it. Restore from file, or tap Save to file now to overwrite.';
+ if(localStorage.pfFileError)return'⚠️ Last file save failed: '+localStorage.pfFileError;
+ if(localStorage.pfFileSavedAt)return'Auto-saving to Documents/'+FILE_BACKUP+' · last saved '+fmtD(localStorage.pfFileSavedAt)+' '+fmtT(localStorage.pfFileSavedAt);
+ return'Auto-save on: every change writes Documents/'+FILE_BACKUP+' (survives uninstall).'}
+function fileSaveHTML(){let native=!!capFS();
+ return`<div class="card"><h2>File auto-save</h2><p id="filemsg" class="muted">${fileStatusText()}</p>
+ ${native?`<div class="row"><button onclick="fileSaveNow(true)">Save to file now</button><button class="ghost" onclick="fileRestore()">Restore from file</button></div>
+ <p class="muted tiny">After a reinstall, Android may hide the old file from the app — if Restore can't see it, use Import above and pick Documents/${FILE_BACKUP} yourself.</p>`:''}</div>`}
+function updateFileMsg(){let el=$('#filemsg');if(el)el.textContent=fileStatusText()}
+function scheduleFileSave(){if(!capFS()||fileSaveBlocked)return;clearTimeout(fileSaveTimer);fileSaveTimer=setTimeout(()=>fileSaveNow(false),1500)}
+async function fileSaveNow(manual){let fs=capFS();if(!fs){if(manual)alert('File auto-save is Android-app only.');return}
+ if(fileSaveBusy){scheduleFileSave();return}
+ fileSaveBusy=true;
+ try{
+  if(!fileChecked&&!manual){fileChecked=true;
+   try{let old=await fs.readFile({path:FILE_BACKUP,directory:'DOCUMENTS',encoding:'utf8'});
+    let prev=JSON.parse(old.data);
+    if(freshSeed||(prev.workouts||[]).length>(DB.workouts||[]).length){fileSaveBlocked=true;updateFileMsg();toast('⚠️ Existing backup file protected — see Settings');return}
+   }catch(e){/* no existing file: fine */}}
+  await fs.writeFile({path:FILE_BACKUP,data:JSON.stringify(DB),directory:'DOCUMENTS',encoding:'utf8'});
+  localStorage.pfFileSavedAt=new Date().toISOString();delete localStorage.pfFileError;
+  fileSaveBlocked=false;updateFileMsg();if(manual)toast('Saved to Documents/'+FILE_BACKUP+' ✓');
+ }catch(e){localStorage.pfFileError=e.message||String(e);updateFileMsg();if(manual)alert('File save failed: '+localStorage.pfFileError)}
+ finally{fileSaveBusy=false}}
+async function fileRestore(){let fs=capFS();if(!fs)return alert('Android-app only.');
+ try{let r=await fs.readFile({path:FILE_BACKUP,directory:'DOCUMENTS',encoding:'utf8'});
+  let data=JSON.parse(r.data);
+  if(!data||!Array.isArray(data.workouts))return alert('Backup file looks invalid — nothing changed.');
+  if(!confirm('Replace current data with Documents/'+FILE_BACKUP+' ('+data.workouts.length+' workouts)?'))return;
+  DB=data;normalize();fileChecked=true;fileSaveBlocked=false;await save();render();toast('Restored from file ✓')}
+ catch(e){alert('Restore failed: '+(e.message||e))}}
 // ---------- backup ----------
 function exportJSON(){let b=new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(b);a.download='gym-backup.json';a.click()}
