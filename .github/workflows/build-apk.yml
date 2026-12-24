@@ -34,7 +34,7 @@ jobs:
           json.dump({"appId":"io.github.trashcatfpv.gym","appName":"PF gym workout tracker","webDir":"www"},open('app/capacitor.config.json','w'))
           PY
           cd app
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6
           npx cap add android
       - name: Launcher icons from calico icon
         run: |
