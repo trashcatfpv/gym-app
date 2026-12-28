@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Joey Gym</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0e13"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- Joey Gym PWA v6 — rotation suggestion, no fixed weekday split -->
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PF Gym Workout Tracker</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0e13"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- PF Gym Workout Tracker — rotation suggestion, no fixed weekday split -->
 <style>
 *{box-sizing:border-box;min-width:0}
 html,body{overflow-x:clip;max-width:100%}
@@ -53,7 +53,7 @@ a{color:#8ab4ff;overflow-wrap:break-word}
 .suggest{border-color:#8a5a00;background:linear-gradient(145deg,#1b160d,#121822)}.suggest h2{font-size:25px}.rotationstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.rotationstat{background:#0e131c;border:1px solid #232c3b;border-radius:12px;padding:9px 7px;min-width:0;overflow-wrap:break-word}.rotationstat.pick{border-color:#ff5a1f}.rotationstat b{display:block}.rotationstat span{color:#93a1b5;font-size:12px;line-height:1.3;display:block}.overridegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:10px}.overridegrid button{padding:10px 3px;min-height:48px}.overridegrid button.pick{outline:2px solid #ffd28a;outline-offset:1px}
 @media(max-width:430px){body{padding-inline:12px}.card{padding:13px}h1{font-size:26px}.stat b{font-size:18px}.rotationstat{padding:8px 6px}.rotationstat span{font-size:11px}.overridegrid button{font-size:14px}}
 </style></head><body>
-<h1>🏋️ Joey Gym</h1><div id="app">Loading…</div>
+<h1>🏋️ PF Gym Workout Tracker</h1><div id="app">Loading…</div>
 <div id="restbar"></div><div id="toast"></div><canvas id="confetti"></canvas>
 <nav><button data-v="home" class="on">Today</button><button data-v="history">History</button><button data-v="library">Exercises</button><button data-v="body">Body</button><button data-v="settings">Settings</button></nav>
 <script>
@@ -597,14 +597,26 @@ function settingsHTML(){return`<div class="card"><h2>Rest timer</h2>
  ${fileSaveHTML()}
  <div class="card"><h2>GitHub auto-backup</h2>
  <p class="muted">1. Create a <b>private</b> repo (e.g. gym-backup).<br>2. GitHub → Settings → Developer settings → Fine-grained tokens → Generate: repository access = only that repo, Contents = Read and write.<br>3. Paste token + repo below. Token stays on this device only, never in the app code. Backup pushes automatically when you finish a workout.</p>
- <input id="ghrepo" class="full" placeholder="trashcatfpv/gym-backup" value="${esc(localStorage.ghrepo||'')}" style="margin:6px 0">
+ <input id="ghrepo" class="full" placeholder="yourname/gym-backup" value="${esc(localStorage.ghrepo||'')}" style="margin:6px 0">
  <input id="ghtoken" class="full" type="password" placeholder="Fine-grained token" value="${esc(localStorage.ghtoken||'')}" style="margin:6px 0">
  <div class="row"><button onclick="saveGH()">Save</button><button class="ghost" onclick="ghBackup(true)">Backup now</button><button class="ghost" onclick="ghRestore()">Restore</button></div>
  <p id="ghmsg" class="muted"></p></div>
- <div class="card"><h2>About</h2><p class="muted tiny">Joey Gym PWA v3 — full parity with the Workouts space. Data lives on this phone (IndexedDB), works offline. Install: Safari Share → Add to Home Screen.</p>
- <button class="danger" style="width:100%" onclick="resetSeed()">Reset to seeded data</button></div>`}
-async function resetSeed(){if(!confirm('Wipe phone data and reload the seeded history? Export first if unsure.'))return;
+ <div class="card"><h2>About</h2><p class="muted tiny">PF Gym Workout Tracker — offline workout logger. Data lives on this device, works offline.</p>
+ <button class="danger" style="width:100%" onclick="resetSeed()">Reset to seeded data</button>
+ <button class="danger" style="width:100%;margin-top:8px" onclick="clearAllData()">Clear all data</button>
+ <p class="muted tiny">Reset restores the starter exercises/templates. Clear all data wipes everything to a truly empty app.</p></div>`}
+async function resetSeed(){if(!confirm('Wipe current data and reload the seeded starter data? Export first if unsure.'))return;
  DB=await(await fetch('seed.json')).json();DB.version=2;normalize();await save();render()}
+async function clearAllData(){
+ if(!confirm('Clear ALL data? Every workout, exercise, template, measurement, photo and setting on this device will be permanently deleted. This cannot be undone. Export first if you want a copy.'))return;
+ if(prompt('Type CLEAR to permanently delete everything:')!=='CLEAR')return toast('Clear cancelled — nothing deleted');
+ DB={version:2,exercises:[],workouts:[],templates:[],measurements:[],photos:[],settings:{restSeconds:75,restDays:[]}};
+ active=null;splash=null;pickMode=null;tplEdit=null;exDetail=null;expanded=null;histDay=null;stopRest();
+ delete localStorage.ghtoken;delete localStorage.ghrepo;
+ // Explicit clear: the Documents backup must reflect the cleared state too,
+ // so bypass the fresh-install guard that would otherwise protect the old file.
+ fileChecked=true;fileSaveBlocked=false;freshSeed=false;
+ normalize();await save();render();toast('All data cleared ✓')}
 // ---------- Android file auto-save (Capacitor only; no-op in PWA/browser) ----------
 const FILE_BACKUP='PF-gym-backup.json';
 let fileSaveTimer=null,fileSaveBusy=false,fileSaveBlocked=false,fileChecked=false,freshSeed=false;
