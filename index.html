@@ -70,6 +70,15 @@ function normalize(){DB.exercises=DB.exercises||[];DB.workouts=DB.workouts||[];D
  DB.templates.forEach(t=>{if(!t.exercises)t.exercises=(t.exerciseNames||[]).map(n=>({name:n,defaultSets:3}));t.exerciseNames=t.exercises.map(e=>e.name)});
  DB.workouts.forEach(w=>{w.notes=w.notes||'';w.exercises.forEach(e=>{e.sets.forEach(s=>{s.note=s.note||''})})});
  active=DB.workouts.find(w=>!w.finishedAt)||null}
+function persistSession(){try{localStorage.gymSession=JSON.stringify({view,scrollY:window.scrollY,restEnd:rest.end,restTotal:rest.total})}catch(e){}}
+let scrollTick=null;
+addEventListener('scroll',()=>{if(scrollTick)return;scrollTick=setTimeout(()=>{scrollTick=null;persistSession()},400)},{passive:true});
+addEventListener('pagehide',()=>{persistSession();if(DB)save()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'){persistSession();if(DB)save()}});
+function restoreSession(){try{let s=JSON.parse(localStorage.gymSession||'null');if(!s)return;
+ if(s.view&&['home','history','library','body','settings'].includes(s.view))view=s.view;
+ if(s.restEnd&&s.restEnd>Date.now()){rest.end=s.restEnd;rest.total=s.restTotal||75;clearInterval(rest.timer);rest.timer=setInterval(tickRest,250);tickRest()}
+ if(s.scrollY)setTimeout(()=>scrollTo(0,s.scrollY),60)}catch(e){}}
 async function init(){DB=await kv('db');
  if(!DB){freshSeed=true;DB=await(await fetch('seed.json')).json();normalize();DB.version=2;await save()}
  else if((DB.version||1)<2){ // migrate: merge seed fields missing on device, never overwrite user data
@@ -81,7 +90,7 @@ async function init(){DB=await kv('db');
     seed.exercises.forEach(se=>{let e=DB.exercises.find(x=>x.id==se.id);if(e&&!e.source)e.source=se.source});
    }catch(e){}
    DB.version=2;normalize();await save()}
- normalize();render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update())}
+ normalize();restoreSession();render();restoreSession();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(r=>r.update())}
 // ---------- derived data (mirrors space getgymdata) ----------
 const exById=id=>DB.exercises.find(e=>e.id==id);
 const sortedWorkouts=()=>[...DB.workouts].sort((a,b)=>b.startedAt.localeCompare(a.startedAt));
@@ -139,17 +148,17 @@ function lineChart(data,label){if(data.length<2)return'<p class="muted">Log at l
   data.map((d,i)=>`<circle cx="${i/(data.length-1)*W}" cy="${H-8-(d.v-min)/rg*(H-20)}" r="4" fill="#fff"/><text x="${i/(data.length-1)*W}" y="${H+14}" fill="#93a1b5" font-size="9" text-anchor="middle">${esc(d.l)}</text>`).join('')+
   `</svg><div class="muted tiny">${esc(label)} · ${min}–${max}</div>`}
 // ---------- rest timer / PR ----------
-function startRest(){rest.total=DB.settings.restSeconds||75;rest.end=Date.now()+rest.total*1000;
+function startRest(){rest.total=DB.settings.restSeconds||75;rest.end=Date.now()+rest.total*1000;persistSession();
  clearInterval(rest.timer);rest.timer=setInterval(tickRest,250);tickRest()}
 function tickRest(){let left=Math.ceil((rest.end-Date.now())/1000),bar=$('#restbar');
- if(left<=0){clearInterval(rest.timer);bar.style.display='none';if(navigator.vibrate)navigator.vibrate([200,100,200]);
+ if(left<=0){clearInterval(rest.timer);rest.end=0;persistSession();bar.style.display='none';if(navigator.vibrate)navigator.vibrate([200,100,200]);
   try{let ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator();o.frequency.value=880;o.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.35)}catch(e){}
   toast('Rest done — next set 💪');return}
  bar.style.display='block';bar.innerHTML=`<div class="row"><div><span class="muted tiny">REST</span><div class="big">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div></div>
   ${[60,75,90,120,180].map(s=>`<button class="ghost small" onclick="setRest(${s})">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</button>`).join('')}
-  <button class="ghost small" onclick="rest.end+=30000;tickRest()">+30s</button><button class="small" onclick="stopRest()">Skip</button></div>`}
-function setRest(s){DB.settings.restSeconds=s;save();rest.end=Date.now()+s*1000;rest.total=s;tickRest()}
-function stopRest(){clearInterval(rest.timer);$('#restbar').style.display='none'}
+  <button class="ghost small" onclick="rest.end+=30000;persistSession();tickRest()">+30s</button><button class="small" onclick="stopRest()">Skip</button></div>`}
+function setRest(s){DB.settings.restSeconds=s;save();rest.end=Date.now()+s*1000;rest.total=s;persistSession();tickRest()}
+function stopRest(){clearInterval(rest.timer);rest.end=0;persistSession();$('#restbar').style.display='none'}
 let toastTimer=null;
 function toast(msg,undoFn){let t=$('#toast');t.style.display='block';
  t.innerHTML=esc(msg)+(undoFn?' <button class="small ghost" id="toastUndo">Undo</button>':'');
@@ -248,22 +257,22 @@ function pickerHTML(){let title=pickMode.type=='swap'?'Swap — same primary mus
 function setRow(e,ei,s,si){let ex=exById(e.exerciseId);
  if(ex&&ex.kind=='treadmill'){let end=(s.startMin!=null?s.startMin:0)+(s.minutes||0),bad=s.minutes!=null&&s.minutes<=0;
   return`<div class="set tm">
-   <input type="number" inputmode="decimal" value="${s.startMin??''}" placeholder="start" onchange="setVal(${ei},${si},'startMin',this.value)">
-   <input type="number" inputmode="decimal" value="${end}" placeholder="end" onchange="setVal(${ei},${si},'minutes',this.value-(${s.startMin||0}))">
-   <input type="number" inputmode="decimal" step="0.1" value="${s.speedMph??''}" placeholder="mph" onchange="setVal(${ei},${si},'speedMph',this.value)">
-   <input type="number" inputmode="decimal" step="0.5" value="${s.inclinePct??''}" placeholder="incline %" onchange="setVal(${ei},${si},'inclinePct',this.value)">
+   <input type="number" inputmode="decimal" value="${s.startMin??''}" placeholder="start" oninput="setVal(${ei},${si},'startMin',this.value)">
+   <input type="number" inputmode="decimal" value="${end}" placeholder="end" oninput="setVal(${ei},${si},'minutes',this.value-(${s.startMin||0}))">
+   <input type="number" inputmode="decimal" step="0.1" value="${s.speedMph??''}" placeholder="mph" oninput="setVal(${ei},${si},'speedMph',this.value)">
+   <input type="number" inputmode="decimal" step="0.5" value="${s.inclinePct??''}" placeholder="incline %" oninput="setVal(${ei},${si},'inclinePct',this.value)">
    <input type="checkbox" ${s.done?'checked':''} onchange="setVal(${ei},${si},'done',this.checked)">
    <button class="ghost small" onclick="delSet(${ei},${si})">✕</button></div>
    <div class="muted tiny">${bad?'<span class="pain-text">⚠ bad range — end must be after start</span>':(s.minutes||0)+' min · '+(s.speedMph||0)+' mph · '+(s.inclinePct||0)+'% incline'} <a href="#" onclick="event.preventDefault();let n=prompt('Set note',${JSON.stringify(s.note||'')});if(n!=null)setNote(${ei},${si},n);render()">${s.note?'📝 '+esc(s.note):'+ note'}</a></div>`}
  return`<div class="set"><div class="num">${si+1}</div>
-  <input type="number" inputmode="decimal" step="2.5" value="${s.weight??''}" placeholder="lb" onchange="setVal(${ei},${si},'weight',this.value)">
-  <input type="number" inputmode="numeric" value="${s.reps??''}" placeholder="reps" onchange="setVal(${ei},${si},'reps',this.value)">
+  <input type="number" inputmode="decimal" step="2.5" value="${s.weight??''}" placeholder="lb" oninput="setVal(${ei},${si},'weight',this.value)">
+  <input type="number" inputmode="numeric" value="${s.reps??''}" placeholder="reps" oninput="setVal(${ei},${si},'reps',this.value)">
   <input type="checkbox" ${s.done?'checked':''} onchange="setVal(${ei},${si},'done',this.checked)">
   <button class="ghost small" onclick="delSet(${ei},${si})">✕</button></div>
   ${s.note?`<div class="muted tiny">📝 ${esc(s.note)}</div>`:''}
   <div class="tiny"><a href="#" class="muted" onclick="event.preventDefault();let n=prompt('Set note',${JSON.stringify(s.note||'')});if(n!=null)setNote(${ei},${si},n);render()">${s.note?'edit note':'+ note'}</a></div>`}
 function activeHTML(){let w=active;
- return`<div class="card"><div class="row"><input style="flex:3;font-weight:800;font-size:19px" value="${esc(w.name)}" onchange="active.name=this.value;save()">
+ return`<div class="card"><div class="row"><input style="flex:3;font-weight:800;font-size:19px" value="${esc(w.name)}" oninput="active.name=this.value;save()">
   <button class="ghost small" onclick="discardWorkout()">Discard</button></div>
  <p class="muted tiny">Started ${fmtT(w.startedAt)} · ${durationMin(w)} min · ${doneCount(w)} sets done · ${volume(w).toLocaleString()} lb volume</p>
  ${w.watchStartedAt?`<p class="tiny">⌚ Watch started ${fmtT(w.watchStartedAt)} <a href="#" onclick="event.preventDefault();clearWatch()">clear</a></p>`
@@ -284,7 +293,7 @@ function activeHTML(){let w=active;
   ${ex&&ex.kind!='treadmill'?`<button class="ghost" onclick="swapPicker(${ei})">⇄ Swap</button>`:''}
   <button class="ghost" onclick="removeEx(${ei})">Remove</button></div></div>`}).join('')+
  `<div class="card"><button style="width:100%" onclick="pickMode={type:'add'};libQ='';libCat='All';render();scrollTo(0,0)">+ Add exercise</button>
- <label class="lbl">Workout notes</label><textarea onchange="active.notes=this.value;save()" placeholder="How it went…">${esc(w.notes||'')}</textarea>
+ <label class="lbl">Workout notes</label><textarea oninput="active.notes=this.value;save()" placeholder="How it went…">${esc(w.notes||'')}</textarea>
  <button style="width:100%;margin-top:10px" onclick="finishWorkout()">Finish workout</button>
  <button class="ghost" style="width:100%;margin-top:8px" onclick="saveAsTemplate(${w.id})">Save as template</button></div>`}
 function templateEditor(t){return`<div class="card"><h2>Edit template</h2>
@@ -697,6 +706,6 @@ function render(){document.querySelectorAll('nav button').forEach(b=>b.classList
  if(view=='body')a.innerHTML=bodyHTML();
  if(view=='settings')a.innerHTML=settingsHTML();
  window.scrollTo(0,window.scrollY)}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;exDetail=null;render();scrollTo(0,0)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;exDetail=null;render();scrollTo(0,0);persistSession()});
 init();
 </script></body></html>
