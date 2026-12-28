@@ -25,13 +25,12 @@ jobs:
         run: |
           mkdir -p app/www
           cp index.html seed.json manifest.json sw.js icon-192.png icon-512.png apple-touch-icon.png app/www/
-          sed -i 's/Joey Gym/PF gym workout tracker/g' app/www/index.html
           python3 - <<'PY'
           import json
-          m=json.load(open('app/www/manifest.json')); m['name']='PF gym workout tracker'; m['short_name']='PF Gym'
+          m=json.load(open('app/www/manifest.json')); m['name']='PF Gym Workout Tracker'; m['short_name']='PF Gym'
           json.dump(m,open('app/www/manifest.json','w'))
           json.dump({"name":"pf-gym-workout-tracker","version":"1.0.0","private":True},open('app/package.json','w'))
-          json.dump({"appId":"io.github.trashcatfpv.gym","appName":"PF gym workout tracker","webDir":"www"},open('app/capacitor.config.json','w'))
+          json.dump({"appId":"io.github.trashcatfpv.gym","appName":"PF Gym Workout Tracker","webDir":"www"},open('app/capacitor.config.json','w'))
           PY
           cd app
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6
@@ -69,5 +68,43 @@ jobs:
           gh release delete apk-latest --yes --cleanup-tag || true
           gh release create apk-latest PF-gym-workout-tracker.apk \
             --title "PF gym workout tracker (Android APK)" \
-            --notes $'Sideload APK wrapping the gym PWA (Capacitor, works offline). Download PF-gym-workout-tracker.apk, open it, allow install from your browser/files app. Debug-signed: uninstall the old version before installing a newer build.\n\n## Android APK — how saving works\n\n- Workouts save on the phone automatically, offline, no account.\n- Every change also auto-saves a backup file to Documents/PF-gym-backup.json. That file survives uninstalling the app.\n- Settings shows the last-saved time, with Save to file now and Restore from file buttons.\n- Before updating to a newer APK: the old version must be uninstalled first (different signature), which wipes in-app data — the Documents backup file is your safety net. After installing the new version, use Restore from file; if Android won\'t let the app read the file directly, use Import and pick Documents/PF-gym-backup.json manually.\n- A fresh install will not overwrite an existing backup file with starter data — auto-save pauses and warns instead. Restore from file, or Save to file now to override on purpose.\n- Data does not sync between devices by itself. Move history with Export/Import or the GitHub backup in Settings.'
-          
+            --notes $'Sideload APK wrapping the gym PWA (Capacitor, works offline). Download PF-gym-workout-tracker.apk, open it, allow install from your browser/files app. Debug-signed: uninstall the old version before installing a newer build.\n\n## Android APK — how saving works\n\n- Workouts save on the phone automatically, offline, no account.\n- Every change also auto-saves a backup file to Documents/PF-gym-backup.json. That file survives uninstalling the app.\n- Settings shows the last-saved time, with Save to file now and Restore from file buttons.\n- Before updating to a newer APK: the old version must be uninstalled first (different signature), which wipes in-app data — the Documents backup file is your safety net. After installing the new version, use Restore from file; if Android won\'t let the app read the file directly, use Import and pick Documents/PF-gym-backup.json manually.\n- A fresh install will not overwrite an existing backup file with starter data — auto-save pauses and warns instead. Restore from file, or Save to file now to override on purpose.\n- Settings → Clear all data wipes everything on the device (including overwriting the Documents backup with the cleared state) after a typed confirmation. Reset to seeded data restores starter exercises/templates instead.\n- Data does not sync between devices by itself. Move history with Export/Import or the GitHub backup in Settings.'
+  emulator-test:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PF-gym-workout-tracker
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Boot emulator, install and launch app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            ls -lh PF-gym-workout-tracker.apk
+            adb wait-for-device
+            adb install -r PF-gym-workout-tracker.apk
+            adb shell am start -n io.github.trashcatfpv.gym/.MainActivity
+            sleep 20
+            adb exec-out screencap -p > emulator-screenshot.png
+            ls -lh emulator-screenshot.png
+            adb shell dumpsys window windows | grep -i mCurrentFocus || true
+            adb shell pidof io.github.trashcatfpv.gym || { echo "App process not running - crashed or failed to launch"; adb logcat -d -t 500; exit 1; }
+            echo "Emulator test passed: app installed, launched, and still running"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-screenshot
+          path: emulator-screenshot.png
+          if-no-files-found: ignore
