@@ -27,6 +27,12 @@ nav button.on{color:#ff5a1f}
 .set button{min-width:0;padding:8px 2px}.set .num{color:#93a1b5;text-align:center;font-weight:700}
 input[type=checkbox]{width:46px;height:46px;max-width:100%;accent-color:#ff5a1f;padding:0;margin:0;justify-self:center}
 .set.tm input[type=checkbox]{width:40px;height:44px}
+.sethead{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 46px 40px;gap:6px;margin:10px 0 0;color:#93a1b5;font-size:12px;text-align:center}
+.sethead.tm{grid-template-columns:repeat(4,minmax(0,1fr)) 42px 38px;gap:5px}
+.sethead span{min-width:0;overflow-wrap:break-word}
+input[type=date],input[type=file]{-webkit-appearance:none;appearance:none;width:100%;max-width:100%;min-width:0;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.card input,.card select,.card textarea{max-width:100%}
 .diff{display:flex;gap:6px;margin:12px 0 10px}.diff button{flex:1 1 0;min-width:0;min-height:44px;background:#161c26;border:1px solid #2a3342;font-size:14px;padding:8px 2px}
 .diff button.on-push{background:#7a2b00;border-color:#ff5a1f}.diff button.on-steady{background:#173a2a;border-color:#2ea36b}
 .diff button.on-easy{background:#123a4a;border-color:#2b9fd8}.diff button.on-pain{background:#4a1220;border-color:#e33;color:#ffb3c0}
@@ -57,7 +63,7 @@ a{color:#8ab4ff;overflow-wrap:break-word}
 <div id="restbar"></div><div id="toast"></div><canvas id="confetti"></canvas>
 <nav><button data-v="home" class="on">Today</button><button data-v="history">History</button><button data-v="library">Exercises</button><button data-v="body">Body</button><button data-v="settings">Settings</button></nav>
 <script>
-let DB,view='home',active=null,libQ='',libCat='All',exDetail=null,histDay=null,histMonth=null,expanded=null,tplEdit=null,pickMode=null,splash=null;
+let DB,view='home',active=null,libQ='',libCat='All',libPrev=localStorage.gymLibPrev=='1',libGroup=localStorage.gymLibGroup=='1',exDetail=null,histDay=null,histMonth=null,expanded=null,tplEdit=null,pickMode=null,splash=null;
 let rest={end:0,timer:null,total:75};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Date.now()+Math.floor(Math.random()*9999);
@@ -96,32 +102,43 @@ const exById=id=>DB.exercises.find(e=>e.id==id);
 const sortedWorkouts=()=>[...DB.workouts].sort((a,b)=>b.startedAt.localeCompare(a.startedAt));
 function sessionsFor(id,finishedOnly=true){let out=[];for(let w of sortedWorkouts()){if(finishedOnly&&!w.finishedAt)continue;let e=w.exercises.find(x=>x.exerciseId==id);if(e)out.push({w,e})}return out}
 function lastSession(id){return sessionsFor(id).find(({e})=>e.sets.some(s=>s.done))||sessionsFor(id)[0]||null}
-function personalBest(ex){let best=null;for(let{w,e}of sessionsFor(ex.id,false)){for(let s of e.sets){if(!s.done||s.weight==null)continue;
+const hasWeight=s=>s.weight!=null&&s.weight!==''&&Number(s.weight)>0;
+function personalBest(ex){let best=null;for(let{w,e}of sessionsFor(ex.id,false)){for(let s of e.sets){if(!s.done||!hasWeight(s))continue;
   if(!best||(ex.lowerIsBetter?(s.weight<best.weight||(s.weight==best.weight&&(s.reps||0)>(best.reps||0))):(s.weight>best.weight||(s.weight==best.weight&&(s.reps||0)>(best.reps||0)))))best={weight:s.weight,reps:s.reps}}}return best}
 function isLegs(ex){return ex.category=='Legs'||(ex.primaryMuscles||[]).some(m=>['quads','hamstrings','glutes','calves'].includes(m))}
-function target(ex){if(!ex||ex.kind=='treadmill')return null;let ls=lastSession(ex.id);if(!ls)return null;
- let done=ls.e.sets.filter(s=>s.done&&s.weight!=null);if(!done.length)return null;
+function target(ex){let t=targetRaw(ex);if(!t||!(t.weight>0))return null;return t}
+function targetRaw(ex){if(!ex||ex.kind=='treadmill')return null;let ls=lastSession(ex.id);if(!ls)return null;
+ let done=ls.e.sets.filter(s=>s.done&&hasWeight(s));if(!done.length)return null;
  let base=ex.lowerIsBetter?Math.min(...done.map(s=>s.weight)):Math.max(...done.map(s=>s.weight));
- let repsList=done.map(s=>s.reps).filter(r=>r!=null);
+ let repsList=done.map(s=>s.reps).filter(r=>r!=null&&r!==''&&Number(r)>0);
  let tReps=repsList.length&&repsList.every(r=>r==repsList[0])?repsList[0]:(repsList.length?Math.max(...repsList):10);
  let step=isLegs(ex)?10:5,diff=ls.e.difficulty;
  let clean=done.length>=ls.e.sets.length&&done.every(s=>(s.reps||0)>=tReps);
  let shortBy=tReps-Math.min(...done.map(s=>s.reps||0));
- if(diff=='pain'){let d=ex.lowerIsBetter?5:-5;return{weight:Math.max(0,base+d),reps:tReps,deltaLb:d,caution:true,note:'Pain last time — '+(ex.lowerIsBetter?'5 lb more assistance':'5 lb lighter')+', take it easy'}}
+ if(diff=='pain'){let d=ex.lowerIsBetter?5:-5;return{weight:(base+d)>0?base+d:base,reps:tReps,deltaLb:d,caution:true,note:'Pain last time — '+(ex.lowerIsBetter?'5 lb more assistance':'5 lb lighter')+', take it easy'}}
  if(diff=='push')return{weight:base,reps:tReps,deltaLb:0,note:'Push last time — hold the weight, own the reps'};
- if(diff=='easy'&&shortBy<=2){let d=ex.lowerIsBetter?-5:step;return{weight:Math.max(0,base+d),reps:tReps,deltaLb:d,note:'Easy last time — '+(ex.lowerIsBetter?'5 lb less assistance':'+'+step+' lb')}};
- if(clean){let d=ex.lowerIsBetter?-5:step;return{weight:Math.max(0,base+d),reps:tReps,deltaLb:d,note:ex.lowerIsBetter?'5 lb less assistance than last time':'+'+step+' lb from last time'}}
+ if(diff=='easy'&&shortBy<=2){let d=ex.lowerIsBetter?-5:step;return{weight:(base+d)>0?base+d:base,reps:tReps,deltaLb:d,note:'Easy last time — '+(ex.lowerIsBetter?'5 lb less assistance':'+'+step+' lb')}};
+ if(clean){let d=ex.lowerIsBetter?-5:step;return{weight:(base+d)>0?base+d:base,reps:tReps,deltaLb:d,note:ex.lowerIsBetter?'5 lb less assistance than last time':'+'+step+' lb from last time'}}
  return{weight:base,reps:tReps,deltaLb:0,note:'Hold the weight — chase '+tReps+' reps on every set'}}
 function volume(w){return w.exercises.reduce((a,e)=>a+e.sets.reduce((x,s)=>x+(s.done&&s.weight&&s.reps?s.weight*s.reps:0),0),0)}
 function doneCount(w){return w.exercises.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0)}
-function durationMin(w){let end=w.finishedAt?new Date(w.finishedAt):new Date();return Math.max(0,Math.round((end-new Date(w.startedAt))/60000))}
+const MAX_WORKOUT_MIN=240;
+function durationMin(w){let start=new Date(w.startedAt),end=w.finishedAt?new Date(w.finishedAt):new Date();
+ let raw=Math.round((end-start)/60000);
+ if(raw>=0&&raw<=MAX_WORKOUT_MIN)return raw;
+ // Stale/unfinished session: derive from set check-off times inside a sane window.
+ let times=[];w.exercises.forEach(e=>e.sets.forEach(s=>{if(s.doneAt){let t=new Date(s.doneAt);
+  if(t>=start&&t-start<=MAX_WORKOUT_MIN*60000)times.push(t)}}));
+ if(times.length)return Math.max(0,Math.round((Math.max(...times)-start)/60000));
+ return null}
+const durationLabel=w=>{let d=durationMin(w);return d==null?'— min':d+' min'};
 function streaks(){let fin=DB.workouts.filter(w=>w.finishedAt);let wk=d=>{let x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.getTime()};
  let weeks=new Set(fin.map(w=>wk(w.startedAt))),cur=wk(new Date()),curStreak=0;
  let probe=weeks.has(cur)?cur:cur-7*864e5;while(weeks.has(probe)){curStreak++;probe-=7*864e5}
  let longest=0,run=0,prev=null;[...weeks].sort((a,b)=>a-b).forEach(t=>{run=(prev&&t-prev==7*864e5)?run+1:1;longest=Math.max(longest,run);prev=t});
  return{curStreak,longest,thisWeek:fin.filter(w=>wk(w.startedAt)==cur).length,total:fin.length}}
 function weekMuscles(){let now=new Date();now.setHours(0,0,0,0);let start=new Date(now);start.setDate(start.getDate()-((start.getDay()+6)%7));
- let map={};DB.workouts.filter(w=>new Date(w.startedAt)>=start).forEach(w=>w.exercises.forEach(e=>{let ex=exById(e.exerciseId);if(!ex)return;
+ let map={};DB.workouts.filter(w=>w.finishedAt&&new Date(w.startedAt)>=start).forEach(w=>w.exercises.forEach(e=>{let ex=exById(e.exerciseId);if(!ex||!e.sets.some(s=>s.done))return;
   (ex.primaryMuscles||[]).forEach(m=>{map[m]=map[m]||{muscle:m,primary:true,exercises:new Set(),pain:false,painPrimary:false};map[m].primary=true;map[m].exercises.add(e.name);if(e.difficulty=='pain'){map[m].pain=true;map[m].painPrimary=true}});
   (ex.secondaryMuscles||[]).forEach(m=>{map[m]=map[m]||{muscle:m,primary:false,exercises:new Set(),pain:false,painPrimary:false};map[m].exercises.add(e.name);if(e.difficulty=='pain')map[m].pain=true})}));
  return Object.values(map).sort((a,b)=>b.primary-a.primary||a.muscle.localeCompare(b.muscle))}
@@ -131,7 +148,7 @@ function healthEst(w,e){if(!w.health)return null;let times=e.sets.filter(s=>s.do
  if(!tot||!spans[idx])return null;
  return{calories:Math.round(w.health.calories*spans[idx]/tot),hrAvg:Math.round(w.health.hrAvg),minutes:Math.round(spans[idx]/60000)}}
 function stressScore(h,w){if(!h||!h.hrAvg)return null;let rest=h.restingHr||62;
- let s=((h.hrAvg-rest)/40)*5+Math.min(3,(h.durationSec||durationMin(w)*60)/3600*2)+Math.min(2,volume(w)/6000);
+ let s=((h.hrAvg-rest)/40)*5+Math.min(3,(h.durationSec||(durationMin(w)||0)*60)/3600*2)+Math.min(2,volume(w)/6000);
  return Math.round(Math.max(0,Math.min(10,s))*10)/10}
 function exIcon(ex){let t=(ex.equipment+' '+ex.name).toLowerCase();
  if(ex.kind=='treadmill')return'🏃';if(t.includes('dumbbell'))return'🏋️';if(t.includes('cable'))return'🪢';
@@ -197,7 +214,7 @@ function setVal(ei,si,k,v){let s=active.exercises[ei].sets[si];
    let isPR=pbBefore&&(ex.lowerIsBetter?(s.weight<pbBefore.weight||(s.weight==pbBefore.weight&&(s.reps||0)>(pbBefore.reps||0))):(s.weight>pbBefore.weight||(s.weight==pbBefore.weight&&(s.reps||0)>(pbBefore.reps||0))));
    if(isPR){confetti();toast('🎉 New PR — '+ex.name+' '+s.weight+'×'+s.reps+'!',()=>{s.done=false;s.doneAt=null;stopRest();save();render()})}
    render();return}
-  s.done=v;s.doneAt=v?new Date().toISOString():null;save();if(v)startRest();render();return}
+  s.done=v;s.doneAt=v?new Date().toISOString():null;save();if(v&&!(ex&&ex.kind=='treadmill'))startRest();render();return}
  s[k]=v===''?'':Number(v);save()}
 function setNote(ei,si,v){active.exercises[ei].sets[si].note=v;save()}
 function addSet(ei){let e=active.exercises[ei],ex=exById(e.exerciseId);
@@ -219,7 +236,12 @@ function doSwap(id){let ei=pickMode.ei,cur=active.exercises[ei],ex=exById(id);
  active.exercises[ei]={exerciseId:ex.id,name:ex.name,difficulty:null,sets:prefillSets(ex,cur.sets.length)};pickMode=null;save();render()}
 function stampWatch(){active.watchStartedAt=new Date().toISOString();save();render();toast('⌚ Watch stamp saved — start the watch workout now')}
 function clearWatch(){active.watchStartedAt=null;save();render()}
-function finishWorkout(){active.finishedAt=new Date().toISOString();stopRest();
+function finishWorkout(){let now=new Date(),start=new Date(active.startedAt);
+ if(now-start>MAX_WORKOUT_MIN*60000){let times=[];active.exercises.forEach(e=>e.sets.forEach(s=>{
+   if(s.doneAt){let t=new Date(s.doneAt);if(t>=start&&t-start<=MAX_WORKOUT_MIN*60000)times.push(t)}}));
+  active.finishedAt=times.length?new Date(Math.max(...times)).toISOString():now.toISOString()}
+ else active.finishedAt=now.toISOString();
+ stopRest();
  splash={id:active.id};active=null;save();render();ghBackup(false)}
 function discardWorkout(){if(!confirm('Delete this in-progress workout?'))return;
  DB.workouts=DB.workouts.filter(w=>w!==active);active=null;stopRest();save();render()}
@@ -247,23 +269,30 @@ function bodyMap(){let ms={};weekMuscles().forEach(m=>ms[m.muscle]=m);
 function pickerHTML(){let title=pickMode.type=='swap'?'Swap — same primary muscle':'Add exercise';
  let cur=pickMode.type=='swap'?exById(active.exercises[pickMode.ei].exerciseId):null;
  let list=DB.exercises.filter(e=>(!cur||(e.id!=cur.id&&(e.primaryMuscles||[]).some(m=>(cur.primaryMuscles||[]).includes(m))))
-   &&e.name.toLowerCase().includes(libQ.toLowerCase())&&(libCat=='All'||e.category==libCat));
+   &&e.name.toLowerCase().includes(libQ.toLowerCase())&&(libCat=='All'||e.category==libCat))
+   .sort((a,b)=>a.name.localeCompare(b.name));
  return`<div class="card"><h2>${title}</h2><input class="full" placeholder="Search" value="${esc(libQ)}" oninput="libQ=this.value;render();let i=document.querySelector('.card input');i.focus();i.setSelectionRange(99,99)">
  <div style="margin:8px 0">${['All',...new Set(DB.exercises.map(e=>e.category))].map(c=>`<span class="chip ${libCat==c?'on':''}" onclick="libCat='${esc(c)}';render()">${esc(c)}</span>`).join('')}</div>
  ${list.map(e=>{let pb=personalBest(e),tg=target(e),ls=lastSession(e.id);
    return`<div class="row" style="margin:8px 0"><div class="exicon">${exIcon(e)}</div><div style="flex:3"><b>${esc(e.name)}</b><div class="muted tiny">${esc(e.category)} · ${esc(e.equipment||'')} ${pb?'· best '+pb.weight+'×'+pb.reps:''} ${ls?'· last '+ls.e.sets.filter(s=>s.done).map(s=>s.weight+'×'+s.reps).join(', '):''} ${tg?'· target '+tg.weight+'×'+tg.reps:''}</div></div>
    <button class="small" onclick="${pickMode.type=='swap'?'doSwap':'addExerciseToActive'}(${e.id})">${pickMode.type=='swap'?'Swap':'Add'}</button></div>`}).join('')||'<p class="muted">Nothing matches.</p>'}
  <button class="ghost" style="width:100%" onclick="pickMode=null;libQ='';render()">Cancel</button></div>`}
+function tmSummaryText(s){let bad=s.minutes!=null&&s.minutes!==''&&Number(s.minutes)<=0;
+ return bad?'⚠ bad range — end must be after start':(Number(s.minutes)||0)+' min · '+(Number(s.speedMph)||0)+' mph · '+(Number(s.inclinePct)||0)+'% incline'}
+function tmSummary(ei,si,src){let s=active.exercises[ei].sets[si],el=document.getElementById('tmSum'+ei+'-'+si);
+ if(el){el.textContent=tmSummaryText(s);el.className=(s.minutes!=null&&s.minutes!==''&&Number(s.minutes)<=0)?'pain-text':''}
+ if(src!='end'){let endEl=document.getElementById('tmEnd'+ei+'-'+si);
+  if(endEl)endEl.value=(Number(s.startMin)||0)+(Number(s.minutes)||0)}}
 function setRow(e,ei,s,si){let ex=exById(e.exerciseId);
- if(ex&&ex.kind=='treadmill'){let end=(s.startMin!=null?s.startMin:0)+(s.minutes||0),bad=s.minutes!=null&&s.minutes<=0;
+ if(ex&&ex.kind=='treadmill'){let end=(s.startMin!=null&&s.startMin!==''?Number(s.startMin):0)+(Number(s.minutes)||0);
   return`<div class="set tm">
-   <input type="number" inputmode="decimal" value="${s.startMin??''}" placeholder="start" oninput="setVal(${ei},${si},'startMin',this.value)">
-   <input type="number" inputmode="decimal" value="${end}" placeholder="end" oninput="setVal(${ei},${si},'minutes',this.value-(${s.startMin||0}))">
-   <input type="number" inputmode="decimal" step="0.1" value="${s.speedMph??''}" placeholder="mph" oninput="setVal(${ei},${si},'speedMph',this.value)">
-   <input type="number" inputmode="decimal" step="0.5" value="${s.inclinePct??''}" placeholder="incline %" oninput="setVal(${ei},${si},'inclinePct',this.value)">
-   <input type="checkbox" ${s.done?'checked':''} onchange="setVal(${ei},${si},'done',this.checked)">
+   <input type="number" inputmode="decimal" aria-label="Start minute" value="${s.startMin??''}" placeholder="start" oninput="setVal(${ei},${si},'startMin',this.value);tmSummary(${ei},${si},'start')">
+   <input type="number" inputmode="decimal" aria-label="End minute" id="tmEnd${ei}-${si}" value="${end}" placeholder="end" oninput="setVal(${ei},${si},'minutes',this.value===''?'':this.value-(Number(active.exercises[${ei}].sets[${si}].startMin)||0));tmSummary(${ei},${si},'end')">
+   <input type="number" inputmode="decimal" step="0.1" aria-label="Speed mph" value="${s.speedMph??''}" placeholder="mph" oninput="setVal(${ei},${si},'speedMph',this.value);tmSummary(${ei},${si},'mph')">
+   <input type="number" inputmode="decimal" step="0.5" aria-label="Incline percent" value="${s.inclinePct??''}" placeholder="incline %" oninput="setVal(${ei},${si},'inclinePct',this.value);tmSummary(${ei},${si},'incline')">
+   <input type="checkbox" aria-label="Done" ${s.done?'checked':''} onchange="setVal(${ei},${si},'done',this.checked)">
    <button class="ghost small" onclick="delSet(${ei},${si})">✕</button></div>
-   <div class="muted tiny">${bad?'<span class="pain-text">⚠ bad range — end must be after start</span>':(s.minutes||0)+' min · '+(s.speedMph||0)+' mph · '+(s.inclinePct||0)+'% incline'} <a href="#" onclick="event.preventDefault();let n=prompt('Set note',${JSON.stringify(s.note||'')});if(n!=null)setNote(${ei},${si},n);render()">${s.note?'📝 '+esc(s.note):'+ note'}</a></div>`}
+   <div class="muted tiny"><span id="tmSum${ei}-${si}">${tmSummaryText(s)}</span> <a href="#" onclick="event.preventDefault();let n=prompt('Set note',${JSON.stringify(s.note||'')});if(n!=null)setNote(${ei},${si},n);render()">${s.note?'📝 '+esc(s.note):'+ note'}</a></div>`}
  return`<div class="set"><div class="num">${si+1}</div>
   <input type="number" inputmode="decimal" step="2.5" value="${s.weight??''}" placeholder="lb" oninput="setVal(${ei},${si},'weight',this.value)">
   <input type="number" inputmode="numeric" value="${s.reps??''}" placeholder="reps" oninput="setVal(${ei},${si},'reps',this.value)">
@@ -274,7 +303,7 @@ function setRow(e,ei,s,si){let ex=exById(e.exerciseId);
 function activeHTML(){let w=active;
  return`<div class="card"><div class="row"><input style="flex:3;font-weight:800;font-size:19px" value="${esc(w.name)}" oninput="active.name=this.value;save()">
   <button class="ghost small" onclick="discardWorkout()">Discard</button></div>
- <p class="muted tiny">Started ${fmtT(w.startedAt)} · ${durationMin(w)} min · ${doneCount(w)} sets done · ${volume(w).toLocaleString()} lb volume</p>
+ <p class="muted tiny">Started ${fmtT(w.startedAt)} · ${durationLabel(w)} · ${doneCount(w)} sets done · ${volume(w).toLocaleString()} lb volume</p>
  ${w.watchStartedAt?`<p class="tiny">⌚ Watch started ${fmtT(w.watchStartedAt)} <a href="#" onclick="event.preventDefault();clearWatch()">clear</a></p>`
   :`<button class="ghost" style="width:100%" onclick="stampWatch()">⌚ Started watch</button>`}
  </div>`+
@@ -286,7 +315,9 @@ function activeHTML(){let w=active;
    ${ls?`<div class="muted tiny">Previous: ${ls.e.sets.map(s=>ex&&ex.kind=='treadmill'?((s.minutes||0)+'min@'+(s.speedMph||0)):((s.weight??'—')+'×'+(s.reps??'—'))).join(', ')}</div>`:''}
    ${tg?`<span class="chip ${tg.caution?'caution':'target'}">🎯 Target ${tg.weight}×${tg.reps} — ${esc(tg.note)}</span>`:''}</div>
    <button class="ghost small" onclick="moveEx(${ei},-1)">↑</button><button class="ghost small" onclick="moveEx(${ei},1)">↓</button></div>
-  ${ex&&ex.kind=='treadmill'?'<div class="muted tiny" style="margin-top:8px">start min · end min · mph · incline %</div>':'<div class="muted tiny" style="margin-top:8px">set · lb · reps · done</div>'}
+  ${ex&&ex.kind=='treadmill'
+   ?'<div class="sethead tm"><span>Start min</span><span>End min</span><span>mph</span><span>Incline %</span><span>Done</span><span></span></div>'
+   :'<div class="sethead"><span>Set</span><span>lb</span><span>Reps</span><span>Done</span><span></span></div>'}
   ${e.sets.map((s,si)=>setRow(e,ei,s,si)).join('')}
   <div class="diff">${['push','steady','easy','pain'].map(d=>`<button class="${e.difficulty==d?'on-'+d:''}" onclick="setDifficulty(${ei},'${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join('')}</div>
   <div class="row"><button class="ghost" onclick="addSet(${ei})">+ ${ex&&ex.kind=='treadmill'?'Interval':'Set'}</button>
@@ -410,7 +441,7 @@ function homeHTML(){if(splash){let w=DB.workouts.find(x=>x.id==splash.id);if(w)r
  if(tplEdit){let t=DB.templates.find(x=>x.id==tplEdit);if(t)h+=templateEditor(t)}
  return h}
 function splashHTML(w){return`<div class="card splash"><div class="big">🎉</div><h2>${esc(w.name)} done!</h2>
- <p class="muted">${durationMin(w)} min · ${doneCount(w)} sets · ${volume(w).toLocaleString()} lb volume</p>
+ <p class="muted">${durationLabel(w)} · ${doneCount(w)} sets · ${volume(w).toLocaleString()} lb volume</p>
  <p>How did it feel?</p><div class="row">
  <button class="${w.feeling=='positive'?'':'ghost'}" onclick="setFeedback(${w.id},'feeling','positive')">😀 Good</button>
  <button class="${w.feeling=='negative'?'':'ghost'}" onclick="setFeedback(${w.id},'feeling','negative')">😖 Rough</button></div>
@@ -434,11 +465,11 @@ function historyHTML(){let now=new Date();if(!histMonth)histMonth=new Date(now.g
  let fin=sortedWorkouts().filter(w=>w.finishedAt).slice(0,12).reverse();
  let chart=`<div class="card"><h2>Volume trend</h2>${barChart(fin.map(w=>({v:volume(w),l:new Date(w.startedAt).toLocaleDateString([],{month:'numeric',day:'numeric'})})),'lb lifted per finished workout')}</div>`;
  let list=sortedWorkouts().filter(w=>{if(!histDay)return true;let d=new Date(w.startedAt);return d.getFullYear()==y&&d.getMonth()==m&&d.getDate()==histDay});
- return cal+chart+(list.map(w=>workoutCard(w)).join('')||'<p class="muted">No workouts here.</p>')}
+ return cal+chart+'<h2 style="margin:18px 2px 2px">Past workouts</h2>'+(list.map(w=>workoutCard(w)).join('')||'<p class="muted">No workouts here.</p>')}
 function workoutCard(w){let open=expanded==w.id;
  let h=`<div class="card"><div class="row" onclick="expanded=expanded==${w.id}?null:${w.id};render()" style="cursor:pointer">
   <div style="flex:4"><b style="font-size:18px">${esc(w.name)}</b> <span class="muted tiny">${fmtD(w.startedAt)} ${fmtT(w.startedAt)}${w.finishedAt?'':' · in progress'}</span>
-  <div class="muted tiny">${durationMin(w)} min · ${doneCount(w)} sets · ${volume(w).toLocaleString()} lb ${w.feeling=='positive'?'· 😀':w.feeling=='negative'?'· 😖':''} ${w.effort?'· effort '+w.effort+'/10':''}</div>
+  <div class="muted tiny">${durationLabel(w)} · ${doneCount(w)} sets · ${volume(w).toLocaleString()} lb ${w.feeling=='positive'?'· 😀':w.feeling=='negative'?'· 😖':''} ${w.effort?'· effort '+w.effort+'/10':''}</div>
   ${w.health?`<div class="tiny">⌚ ${Math.round(w.health.calories)} cal · HR avg ${Math.round(w.health.hrAvg)} / max ${w.health.hrMax} · stress ${w.health.stressScore??stressScore(w.health,w)}/10</div>`:''}
   ${w.exercises.some(e=>e.difficulty=='pain')?'<div class="tiny pain-text">⚠ Pain: '+w.exercises.filter(e=>e.difficulty=='pain').map(e=>esc(e.name)).join(', ')+'</div>':''}</div>
   <div>${open?'▾':'▸'}</div></div>`;
@@ -483,24 +514,36 @@ function fixFinish(id){let w=DB.workouts.find(x=>x.id==id);
 function attachHealth(id){let w=DB.workouts.find(x=>x.id==id);
  let cal=Number($('#hcal'+id).value),avg=Number($('#havg'+id).value),max=Number($('#hmax'+id).value),restHr=Number($('#hrest'+id).value)||null;
  if(!cal&&!avg)return toast('Enter calories and/or avg HR');
- w.health={calories:cal,hrAvg:avg,hrMax:max,restingHr:restHr,durationSec:durationMin(w)*60,startedAt:w.watchStartedAt||w.startedAt,endedAt:w.finishedAt,source:'manual'};
+ w.health={calories:cal,hrAvg:avg,hrMax:max,restingHr:restHr,durationSec:(durationMin(w)||0)*60,startedAt:w.watchStartedAt||w.startedAt,endedAt:w.finishedAt,source:'manual'};
  w.health.stressScore=stressScore(w.health,w);save();render();toast('⌚ Health totals saved')}
 function clearHealth(id){DB.workouts.find(w=>w.id==id).health=null;save();render()}
 // ---------- render: exercises ----------
 function libraryHTML(){if(exDetail){let ex=exById(exDetail);if(ex)return exerciseDetail(ex)}
  let cats=['All',...new Set(DB.exercises.map(e=>e.category))];
- let list=DB.exercises.filter(e=>e.name.toLowerCase().includes(libQ.toLowerCase())&&(libCat=='All'||e.category==libCat))
-  .sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
- return`<input class="full" placeholder="Search exercises" value="${esc(libQ)}" oninput="libQ=this.value;render();let i=document.querySelector('#app input');i.focus();i.setSelectionRange(99,99)">
- <div style="margin:10px 0">${cats.map(c=>`<span class="chip ${libCat==c?'on':''}" onclick="libCat='${esc(c)}';render()">${esc(c)}</span>`).join('')}</div>
- <button style="width:100%" onclick="createExercise()">+ New exercise</button>
- ${list.map(e=>{let pb=personalBest(e),tg=target(e),times=sessionsFor(e.id).length,ls=lastSession(e.id);
+ let performed=new Set();DB.workouts.filter(w=>w.finishedAt).forEach(w=>w.exercises.forEach(e=>{if(e.sets.some(s=>s.done))performed.add(e.exerciseId)}));
+ let byName=(a,b)=>a.name.localeCompare(b.name);
+ let list=DB.exercises.filter(e=>e.name.toLowerCase().includes(libQ.toLowerCase())&&(libCat=='All'||e.category==libCat));
+ list.sort((a,b)=>(libGroup?a.category.localeCompare(b.category):0)
+   ||(libPrev?(performed.has(b.id)-performed.has(a.id)):0)||byName(a,b));
+ let card=e=>{let pb=personalBest(e),tg=target(e),times=sessionsFor(e.id).length,ls=lastSession(e.id);
   return`<div class="card"><div class="row"><div class="exicon">${exIcon(e)}</div>
   <div style="flex:4" onclick="exDetail=${e.id};render()"><b>${esc(e.name)}</b>
   <div class="muted tiny">${esc(e.category)} · ${esc(e.equipment||'')} · ${(e.primaryMuscles||[]).join(', ')}</div>
   <div class="tiny">${times?times+' sessions · last '+fmtD(ls.w.startedAt):'never performed'} ${pb?'· 🏆 '+pb.weight+'×'+pb.reps:''}</div>
   ${tg?`<span class="chip ${tg.caution?'caution':'target'}">Next target ${tg.weight}×${tg.reps}</span>`:''}</div>
-  <div>›</div></div></div>`}).join('')||'<p class="muted">Nothing matches.</p>'}`}
+  <div>›</div></div></div>`};
+ let body='';
+ if(!list.length)body='<p class="muted">Nothing matches.</p>';
+ else if(libGroup){let lastCat=null;list.forEach(e=>{if(e.category!=lastCat){lastCat=e.category;
+   body+='<h3 style="margin:16px 2px 4px">'+esc(lastCat)+'</h3>'}body+=card(e)})}
+ else body=list.map(card).join('');
+ return`<input class="full" placeholder="Search exercises" value="${esc(libQ)}" oninput="libQ=this.value;render();let i=document.querySelector('#app input');i.focus();i.setSelectionRange(99,99)">
+ <div style="margin:10px 0">${cats.map(c=>`<span class="chip ${libCat==c?'on':''}" onclick="libCat='${esc(c)}';render()">${esc(c)}</span>`).join('')}</div>
+ <div style="margin:0 0 10px">
+  <span class="chip ${libPrev?'on':''}" role="button" aria-pressed="${libPrev}" onclick="libPrev=!libPrev;localStorage.gymLibPrev=libPrev?'1':'0';render()">${libPrev?'✓ ':''}Previously performed first</span>
+  <span class="chip ${libGroup?'on':''}" role="button" aria-pressed="${libGroup}" onclick="libGroup=!libGroup;localStorage.gymLibGroup=libGroup?'1':'0';render()">${libGroup?'✓ ':''}Group by muscle</span></div>
+ <button style="width:100%" onclick="createExercise()">+ New exercise</button>
+ ${body}`}
 function exerciseDetail(ex){let pb=personalBest(ex),tg=target(ex),sess=sessionsFor(ex.id);
  let chartData=[...sess].reverse().map(({w,e})=>{let done=e.sets.filter(s=>s.done&&s.weight!=null);
   return{v:done.length?(ex.lowerIsBetter?Math.min(...done.map(s=>s.weight)):Math.max(...done.map(s=>s.weight))):0,
@@ -600,7 +643,7 @@ function calcPlates(){let target=Number($('#plateTarget').value),bar=Number($('#
  <p class="${exact?'good':'muted'}">${exact?'Exact: '+target+' lb':'Closest loadable: '+loaded+' lb ('+(target-loaded)+' lb under)'}</p>`}
 function settingsHTML(){return`<div class="card"><h2>Rest timer</h2>
  <div class="row">${[60,75,90,120,180].map(s=>`<button class="${DB.settings.restSeconds==s?'':'ghost'}" onclick="DB.settings.restSeconds=${s};save();render()">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</button>`).join('')}</div>
- <p class="muted tiny">Starts automatically when you check a set Done. Beeps + vibrates at zero.</p></div>
+ <p class="muted tiny">Starts automatically when you check a set Done (not for treadmill intervals). Beeps + vibrates at zero.</p></div>
  <div class="card"><h2>Backup</h2><div class="row"><button onclick="exportJSON()">Export JSON</button>
  <label class="ghost" style="text-align:center;padding:14px;border-radius:12px">Import<input type="file" hidden accept=".json" onchange="importJSON(this)"></label></div></div>
  ${fileSaveHTML()}
